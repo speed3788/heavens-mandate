@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.20</title>
+<title>Heaven's Mandate · Build 13.21</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.20</div>
+    <div class="sub">Build #13.21</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -1470,7 +1470,7 @@ function renderSlots(justPlaced){
     const icon=firstSuit?suitIconHTML(firstSuit):'';
     badgeEls[i].className='badge b-'+info.tier;
     const _bonus=T.bonus;const _role={'\u2663':'TANK','\u2660':'LANCER','\u2666':'VANGUARD','\u2665':'SUPPORT'}[firstSuit];const _lbl=(_role&&T.label&&T.label!=='BUST')?T.label.replace(' RANK',' '+_role):T.label;
-    badgeEls[i].innerHTML='<div class="sum">'+icon+((window.schOn&&schOn()&&info.tier!=='empty')?'':sumHTML)+'</div><div class="tier">'+_lbl+'</div><div class="bonus">'+_bonus+'</div>';
+    badgeEls[i].innerHTML='<div class="sum">'+icon+(((window.schOn&&schOn())||(window.reFog&&reFog()))&&info.tier!=='empty'?'':sumHTML)+'</div><div class="tier">'+_lbl+'</div><div class="bonus">'+_bonus+'</div>';
     if(justPlaced===i){badgeEls[i].classList.add('pop');setTimeout(()=>badgeEls[i].classList.remove('pop'),350);}
     {const RK={recruit:0,tempered:1,c21:2,natural:3};window._ptier=window._ptier||[];const was=RK[window._ptier[i]]||0,now=RK[info.tier]||0;
      if(justPlaced===i&&now>was&&now>=1&&slotEls[i]){const w=document.createElement('i');w.className='rankswirl r-'+info.tier;slotEls[i].appendChild(w);setTimeout(()=>w.remove(),950);}
@@ -1797,7 +1797,7 @@ function renderHUD(){
   const epct=Math.min(100,S.energyProgress*100);
   $('ebar').style.width=(locked?0:epct)+'%';
   $('ebar').classList.toggle('ph2',S.phase>=2);
-  const n=countReady(S.slots),_on=soldiersOn('p'),full=(S.running||S.preMatch)&&bridgeFull(_on,Math.max(n,MIN_READY)),ok=S.energyReady&&n>=MIN_READY&&!locked&&!full;
+  const n=countReady(S.slots),_on=soldiersOn('p'),full=(S.running||S.preMatch)&&bridgeFull(_on,Math.max(n,MIN_READY))&&!(window.reExtra&&reExtra('p',_on,Math.max(n,MIN_READY))),ok=S.energyReady&&n>=MIN_READY&&!locked&&!full;
   const sb=$('send');sb.classList.toggle('locked',!ok);
   const eMS=sendMs();
   const rem=Math.ceil((1-S.energyProgress)*eMS/1000);
@@ -1849,10 +1849,12 @@ function togglePrime(){
 }
 function dropCard(i,faceUp){
   if(S.preMatch){say('Buying opens when the match starts','warn');S.primed=false;renderSlots();renderHUD();return false;}
+  if(window.reBlock&&reBlock()){S.primed=false;renderSlots();renderHUD();return false;}
   if(S.gold<DRAW_COST){say(noGoldMsg(),'bad');S.primed=false;renderSlots();renderHUD();return false;}
   const c=peek();if(!c){say('No cards','warn');S.primed=false;renderSlots();renderHUD();return false;}
-  S.shoe.pop();S.gold-=DRAW_COST;S.primed=false;if(S.log)S.log.pCards++;
-  const slot=S.slots[i];slot.push(c);if(window.schPaid)schPaid(slot);const info=evalHand(slot);if(info.bust&&S.log)S.log.pBusts++;
+  if(window.reTry&&reTry(false))return true;
+  S.shoe.pop();S.gold-=DRAW_COST;S.primed=false;if(S.log)S.log.pCards++;if(window.reCost)reCost();
+  const slot=S.slots[i];slot.push(c);if(window.schPaid)schPaid(slot);if(window.reShield)reShield(slot);const info=evalHand(slot);if(info.bust&&S.log)S.log.pBusts++;
   flyText('-'+DRAW_COST+'g');
   if(info.bust){if(window.schRefund)schRefund(slot,false);const burned=slot.slice();S.discard.push(...burned);S.slots[i]=[];
     renderSlots();renderHUD();bustFx(i,burned);snd('coin');snd('bust');say('BUST!','bad');return true;}
@@ -1866,14 +1868,17 @@ function dropCard(i,faceUp){
 function fillAll(){
   if(!S.running&&!S.preMatch)return;
   if(S.preMatch){say('Buying opens when the match starts','warn');return;}
+  if(window.reBlock&&reBlock())return;
   const empty=S.slots.map((sl,i)=>sl.length===0?i:-1).filter(i=>i>=0);
   if(!empty.length){return;}
   let filled=0;
   for(const i of empty){
     if(S.gold<DRAW_COST)break;
     const c=peek();if(!c)break;
-    S.shoe.pop();S.gold-=DRAW_COST;if(S.log)S.log.pCards++;
-    S.slots[i].push(c);if(window.schPaid)schPaid(S.slots[i]);
+    if(window.reTry&&reTry(true)){if(S.gold<DRAW_COST)break;}
+    if(window.reBlock&&reBlock())break;
+    S.shoe.pop();S.gold-=DRAW_COST;if(S.log)S.log.pCards++;if(window.reCost)reCost();
+    S.slots[i].push(c);if(window.schPaid)schPaid(S.slots[i]);if(window.reShield)reShield(S.slots[i]);
     const info=evalHand(S.slots[i]);if(info.bust&&S.log)S.log.pBusts++;
     if(info.bust){S.discard.push(...S.slots[i]);S.slots[i]=[];sfxCardBust();}
     filled++;
@@ -2577,11 +2582,13 @@ function aiReset(){
 function aiShoe(){if(!S.shoe.length)peek();return S.shoe.length>0;}
 function aiDraw(slotIdx){
   if(AI.gold<DRAW_COST)return false;
+  if(window.reBlock&&reBlock('e'))return false;
   if(!aiShoe())return false;
+  if(window.reTry&&reTry(true,'e'))return true;
   const c=S.shoe.pop();
-  AI.gold-=DRAW_COST;if(S.log)S.log.eCards++;
+  AI.gold-=DRAW_COST;if(S.log)S.log.eCards++;if(window.reCost)reCost('e');
   const slot=AI.slots[slotIdx];
-  slot.push(c);if(window.schPaid)schPaid(slot);
+  slot.push(c);if(window.schPaid)schPaid(slot);if(window.reShield)reShield(slot,'e');
   // bust check — same rule as the player
   const info=evalHand(slot);
   if(info.bust){if(window.schRefund)schRefund(slot,true);S.discard.push(...slot);AI.slots[slotIdx]=[];sfxCardBust(.4);if(S.log)S.log.eBusts++;}
@@ -2747,7 +2754,7 @@ function aiExpertSend(go,ready,r){
   AI.xGo=null;AI.xWait=null;return true;}
 
 function aiSendWave(){
-  if(bridgeFull(soldiersOn('e'),AI.slots.filter(sl=>sl.length>=2).length))return;
+  if(bridgeFull(soldiersOn('e'),AI.slots.filter(sl=>sl.length>=2).length)&&!(window.reExtra&&reExtra('e',soldiersOn('e'),AI.slots.filter(sl=>sl.length>=2).length)))return;
   const ready=AI.slots.filter(sl=>sl.length>=2);
   // Battle log: track AI wave (logged after wp is evaluated)
   if(ready.length<MIN_READY)return;
@@ -2757,7 +2764,7 @@ function aiSendWave(){
     return {sum:info.sum,suit:sl[0].suit,rank:sl[0].rank,natural:info.tier==='natural'};
   });
   const wp=evalPoker(rSlots);
-  const buff=getFormBuff(wp.hand,rSlots.length);const _mem=wp.flushStack?new Set(rSlots.map((_,i)=>i)):synMembers(rSlots.map(r=>r.sum),wp.hand),_NOB=getFormBuff('none');let _rj=0;
+  const buff=window.reBuff?reBuff(getFormBuff(wp.hand,rSlots.length),wp.hand,'e'):getFormBuff(wp.hand,rSlots.length);const _mem=wp.flushStack?new Set(rSlots.map((_,i)=>i)):synMembers(rSlots.map(r=>r.sum),wp.hand),_NOB=getFormBuff('none');let _rj=0;
   const _eWaveDPS=Math.round(rSlots.reduce((sum,sl)=>{
     const st=SUIT_STATS[sl.suit];
     return sum+st.baseDPS*tierMultATK(sl.natural?'natural':evalHand(AI.slots.find(s2=>s2.length&&s2[0].suit===sl.suit&&evalHand(s2).sum===sl.sum)||[]).tier||'recruit',sl.sum)*(buff.atk||1);
@@ -2812,9 +2819,9 @@ function sendWave(){
   const sb=$('send');
   if(!S.energyReady){{const _r=Math.max(1,Math.ceil((1-(S.energyProgress||0))*sendMs()/1000));say(_r+' second'+(_r===1?'':'s')+' remaining','warn');}netNope(sb);return;}
   if(countReady(S.slots)<MIN_READY){say('Stack at least 3 slots to reinforce the ranks!','warn');netNope(sb);return;}
-  {const _on=soldiersOn(_sd),_r=countReady(S.slots);if(bridgeFull(_on,_r)){say('Bridge full — '+_on+' / '+capNow()+' soldiers. Your '+_r+' slots won\'t fit.','warn');netNope(sb);return;}}
+  {const _on=soldiersOn(_sd),_r=countReady(S.slots);if(bridgeFull(_on,_r)&&!(window.reExtra&&reExtra(_sd,_on,_r))){say('Bridge full — '+_on+' / '+capNow()+' soldiers. Your '+_r+' slots won\'t fit.','warn');netNope(sb);return;}}
   const rSlots=S.slots.filter(c=>c.length>=2).map(c=>({sum:evalHand(c).sum,suit:c[0].suit,natural:evalHand(c).tier==='natural'}));snd('send');
-  const wp=evalPoker(rSlots);const buff=getFormBuff(wp.hand,rSlots.length);const _mem=wp.flushStack?new Set(rSlots.map((_,i)=>i)):synMembers(rSlots.map(r=>r.sum),wp.hand),_NOB=getFormBuff('none');let _rj=0;
+  const wp=evalPoker(rSlots);const buff=window.reBuff?reBuff(getFormBuff(wp.hand,rSlots.length),wp.hand,_sd):getFormBuff(wp.hand,rSlots.length);const _mem=wp.flushStack?new Set(rSlots.map((_,i)=>i)):synMembers(rSlots.map(r=>r.sum),wp.hand),_NOB=getFormBuff('none');let _rj=0;
   // dominantWaveSuit: suit with ≥3 slots (independent of poker hand)
   const _pSC2={};rSlots.forEach(r=>{_pSC2[r.suit]=(_pSC2[r.suit]||0)+1;});
   let _pBS2=null,_pMC2=0;
@@ -3046,6 +3053,7 @@ document.querySelectorAll('.aibtn').forEach(btn=>{
 // ── NEW hand button ──
 let newHandUses=3;
 function doNewHand(){
+  if(window.reFreeReroll&&reFreeReroll())return;
   if(newHandUses<=0)return;
   if(!S.preMatch){say(S.running?'Rerolls can only be used before the battle begins.':'Match not running','warn');return;}
   // Discard all staged cards back into shoe and reshuffle
@@ -6121,7 +6129,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.20 · Prototype</span>
+            <span class="settings-row-value">#13.21 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -9173,6 +9181,285 @@ hmWarPlay=function(id){if(id&&WG_ART[id])WG_MODE=id;const m=WG_CARDS.find(x=>x.i
     +'<div class="hm-row"><button class="hm-btn hm-ghost" type="button" onclick="hmShow(\'hmWarMode\',false)">Cancel</button></div></div>';
   hmsArt('hmWarMode',WG_ART[WG_MODE]);hmShow('hmWarMode',true);};
 setTimeout(()=>{try{wgSetup();}catch(e){}},0);
+</script>
+<style>
+/* ═══ 13.21 WAR GAMES · Red Envelopes ═══ */
+body.wg-re #synergy .sh-chips{display:none!important}
+#reShow{position:absolute;inset:0;z-index:300;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#reShow .rc{pointer-events:auto;cursor:pointer;position:absolute;width:240px;aspect-ratio:1060/1484;animation:reIn .45s cubic-bezier(.2,1.3,.4,1) both;filter:drop-shadow(0 14px 30px rgba(0,0,0,.55))}
+#reShow .rc .half{position:absolute;inset:0;background:url(menu/fortune_card.webp) center/100% 100%;border-radius:10px}
+#reShow .rc .half.l{clip-path:polygon(0 0,52% 0,47% 9%,54% 18%,46% 28%,53% 38%,47% 49%,54% 60%,46% 71%,52% 82%,47% 92%,51% 100%,0 100%)}
+#reShow .rc .half.r{clip-path:polygon(52% 0,100% 0,100% 100%,51% 100%,47% 92%,52% 82%,46% 71%,54% 60%,47% 49%,53% 38%,46% 28%,54% 18%,47% 9%)}
+#reShow .rc .tx{position:absolute;inset:20% 14%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fbe7b0;transition:opacity .2s}
+#reShow .rc .kd{font:700 11px Cinzel,Georgia,serif;letter-spacing:.26em;color:#f6d27a}
+#reShow .rc.mis .kd{color:#d9d0c4}
+#reShow .rc .nm{font:700 22px/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;color:#fff1c9;text-shadow:0 2px 6px rgba(60,0,0,.8)}
+#reShow .rc .ds{font:15px/1.35 Georgia,serif;color:#fbe7b0;text-shadow:0 1px 4px rgba(60,0,0,.8)}
+#reShow .rc .who{margin-top:4px;font:italic 13px Georgia,serif;color:#f6d27a}
+#reShow .rc .tap{margin-top:10px;font:700 11px Cinzel,Georgia,serif;letter-spacing:.2em;color:#f6d27a;animation:reTap 1.2s ease-in-out infinite alternate}
+@keyframes reTap{from{opacity:.45}to{opacity:1}}
+#reShow .rc.rip{pointer-events:none}
+#reShow .rc.rip .tx{opacity:0}
+#reShow .rc.rip .half.l{animation:ripL .75s cubic-bezier(.4,0,.7,1) forwards}
+#reShow .rc.rip .half.r{animation:ripR .75s cubic-bezier(.4,0,.7,1) forwards}
+@keyframes reIn{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ripL{to{transform:translate(-70px,90px) rotate(-16deg);opacity:0}}
+@keyframes ripR{to{transform:translate(70px,110px) rotate(14deg);opacity:0}}
+#reRow{position:absolute;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px}
+#reRow[hidden],#reBar[hidden]{display:none!important}
+#reRow .mc{position:relative;width:34px;height:48px;border-radius:5px;background:url(menu/fortune_mini.webp) center/100% 100%;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer;animation:mcIn .4s cubic-bezier(.2,1.4,.4,1) both;flex:none}
+#reRow .mc.mis{filter:grayscale(1) brightness(.45) contrast(1.2)}
+#reRow .mc::after{content:"";position:absolute;inset:0;border-radius:5px;background:conic-gradient(rgba(10,5,2,.62) calc(var(--p,0)*1turn),transparent 0)}
+#reRow .mc .n{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;border-radius:9px;background:#e2b85a;color:#2a1a0e;font:700 11px/17px system-ui,sans-serif;text-align:center;padding:0 3px;z-index:2}
+#reRow .mc.mis .n{background:#d9d0c4}
+#reRow .mc .t{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 10px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;z-index:2}
+#reRow.many{gap:4px}#reRow.many .mc{width:26px;height:36px;border-radius:4px}#reRow.many .mc::after{border-radius:4px}#reRow.many .mc .t{font-size:9px;bottom:1px}#reRow.many .mc .n{min-width:15px;height:15px;font-size:10px;line-height:15px;top:-5px;right:-4px}
+@keyframes mcIn{from{transform:translateY(-30px) scale(1.6);opacity:0}to{transform:none;opacity:1}}
+#reTip{position:absolute;z-index:310;max-width:230px;background:rgba(24,12,6,.95);color:#f3e9d5;border-radius:10px;padding:9px 12px;font:14px/1.35 Georgia,serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#reTip[hidden]{display:none}
+#reTip b{display:block;font:700 13px Cinzel,Georgia,serif;letter-spacing:.06em;color:#f6d27a;margin-bottom:2px}
+#reTip.mis b{color:#d9d0c4}
+#reTip i{display:block;margin-top:4px;color:#e2b85a;font-size:12px}
+#reBar{position:absolute;z-index:30;height:7px;border-radius:4px;background:rgba(20,10,5,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(226,184,90,.35);overflow:hidden;pointer-events:none}
+#reBar i{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:linear-gradient(90deg,#9b3324,#d4462f 60%,#e2b85a);border-radius:4px;transition:width .6s cubic-bezier(.3,.7,.3,1)}
+#reBar.full{animation:reGlow 1s ease-in-out infinite alternate}
+#reBar.full i{background:linear-gradient(90deg,#e2b85a,#fff1c9,#e2b85a)}
+@keyframes reGlow{from{box-shadow:0 0 0 1px rgba(226,184,90,.5),0 0 4px rgba(226,184,90,.4)}to{box-shadow:0 0 0 1px rgba(255,236,180,.9),0 0 14px rgba(255,214,120,.9)}}
+#newHand.re-free{filter:drop-shadow(0 0 6px rgba(226,184,90,.9))}
+</style>
+<script>
+/* ══ War Games mode 3: Red Envelopes ("Feeling lucky?")  — spec: claude/red-envelopes-mode.md ══
+   Every Synergy you send adds to your fortune odds (L1 +5, L2 +10, L3 +15, L4 +20; max 100; back to 0 after a fortune).
+   A paid card can turn out to be a fortune card (costs the normal card price, never goes in a slot). It is EITHER a fortune
+   for you OR a misfortune for your opponent (one random pick from 27). The card waits in the middle until it's tapped
+   (or 15 s), rips, and then its effect starts. The computer opens its cards at once. Same one again = longer, not stronger.
+   Host / local decides everything; the online guest sees its own odds, mini cards and card through the snapshot. */
+WG_POOL.redenv='hm101-wgred-';WG_NAME.redenv='Red Envelopes';
+function reOn(){return cdOn()&&WG_MODE==='redenv';}
+const RE_LV={pair:1,three:1,twopair:2,four:2,straight:3,flush:3,fullhouse:3,fiveoak:4,sflush:4,royal:4,mandate:4};
+const RE_R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* f: fortunes for the drawer.  t = seconds, c = uses.  d = what the drawer reads, o = what Counsel tells the other player */
+const RE_F={
+ gold:{n:'Lucky Gold',v:()=>RE_R(50,300),d:v=>'+'+v+' gold.'},
+ rush:{n:'Gold Rush',t:15,d:()=>'Double gold per second for 15s.'},
+ bounty:{n:'Bounty',t:30,d:()=>'Double gold per kill for 30s.'},
+ thief:{n:'Thief',t:15,v:()=>RE_R(5,10),d:v=>"Take "+v+"% of your opponent's gold income every second for 15s."},
+ free:{n:'Free Cards',c:[3,5],d:c=>'Your next '+c+' cards are free.'},
+ disc:{n:'Discount',t:15,d:()=>'Cards cost half for 15s.'},
+ reroll:{n:'Free Reroll',c:[1,3],d:c=>c+' free reroll'+(c>1?'s':'')+' to use mid-battle. Rerolls only the cards in your slots.'},
+ peek:{n:'Peek',t:10,d:()=>'Your top card is face-up for 10s.'},
+ shield:{n:'Bust Shield',c:[1,1],d:()=>"Your next bust doesn't bust; that card is just thrown away."},
+ extra:{n:'Extra Wave',t:20,d:()=>'Send 1 wave above the soldier limit for 20s.'},
+ ready:{n:'Ready Now',d:()=>'Send recharges instantly.'},
+ rise:{n:'Rising Synergy',c:[1,1],d:()=>"Your next Synergy's stats are doubled."},
+ cry:{n:'Battle Cry',t:20,d:()=>'Your soldiers hit 25% harder for 20s.'},
+ wall:{n:'Iron Wall',t:20,d:()=>'Your soldiers take half damage for 20s.'},
+ reinf:{n:'Reinforcements',d:()=>'5 free Foot Soldiers join the path.'},
+ repair:{n:'Repair',d:()=>'All your damaged barricades go back to full.'},
+ heal:{n:'Fortress Blessing',v:()=>RE_R(300,500),d:v=>'Your fortress heals '+v+' HP.'},
+ freeze:{n:'Frozen Ranks',d:()=>'Enemy soldiers on the field are stunned for 5s.'},
+ dragon:{n:"Dragon's Favor",d:()=>'A small Huanglong dragon sweeps the bridge.'}};
+/* m: misfortunes for the opponent.  d = drawer's card, dv = the victim's mini card */
+const RE_M={
+ scatter:{n:'Scattered Cards',v:()=>RE_R(1,3),d:v=>v+" card"+(v>1?'s land':' lands')+" in your opponent's slots. They can bust.",dv:v=>v+' card'+(v>1?'s':'')+' landed in your slots.'},
+ hike:{n:'Price Hike',t:15,d:()=>"Your opponent's cards cost double for 15s.",dv:()=>'Your cards cost double for 15s.'},
+ closed:{n:'Closed Barracks',t:5,d:()=>"Your opponent can't draw cards for 5s.",dv:()=>"You can't draw cards for 5s."},
+ fog:{n:'Fog of War',t:15,d:()=>"Your opponent's slot totals are hidden for 15s.",dv:()=>'Your slot totals are hidden for 15s.'},
+ burn:{n:'Burned Slot',d:()=>"One of your opponent's slots is thrown away, cards and all.",dv:()=>'One of your slots was thrown away.'},
+ shuffle:{n:'Shuffled Slots',d:()=>"Two of your opponent's slots swap their cards.",dv:()=>'Two of your slots swapped their cards.'},
+ weak:{n:'Weak Arms',t:20,d:()=>"Your opponent's soldiers hit 25% softer for 20s.",dv:()=>'Your soldiers hit 25% softer for 20s.'},
+ muddle:{n:'Muddled Synergy',c:[1,1],d:()=>"Your opponent's next Synergy's stats are cut in half.",dv:()=>"Your next Synergy's stats are cut in half."}};
+const RE_ALL=Object.keys(RE_F).map(id=>({id,mis:false})).concat(Object.keys(RE_M).map(id=>({id,mis:true})));
+
+/* ── state, one per side (host / local) ── */
+let RE=null,RE_S=null;
+function reNew(){return{odds:0,act:[],pend:[],seq:0};}
+function reSt(side){if(RE_S!==S||!RE){RE_S=S;RE={p:reNew(),e:reNew(),lp:0,le:0,mt:0};}return RE[side];}
+function reFoe(side){return side==='p'?'e':'p';}
+/* the side that is acting right now (the host plays the guest's actions with the sides swapped) */
+function reMe(){return ((typeof NET!=='undefined')&&NET.flip)?'e':'p';}
+/* active list as the screen sees it: the guest reads its own from the host's snapshot */
+function reView(){if((typeof NET!=='undefined')&&NET.view)return NET.reV||{o:0,a:[],p:null,fr:0};
+  const st=reSt('p');return{o:st.odds,a:st.act,p:st.pend[0]||null,fr:reCount('p','reroll')};}
+function reGet(side,id){if((typeof NET!=='undefined')&&NET.view&&side==='p'){const v=NET.reV;return v?v.a.find(a=>a.id===id):null;}return reSt(side).act.find(a=>a.id===id);}
+function reHas(side,id){return !!reGet(side,id);}
+function reCount(side,id){const a=reGet(side,id);return a?(a.c||0):0;}
+function reUse(side,id){const st=reSt(side),a=st.act.find(x=>x.id===id);if(!a)return false;a.c--;if(a.c<=0)st.act.splice(st.act.indexOf(a),1);return true;}
+function reAddAct(side,id,mis,c,d,v){const st=reSt(side),D=mis?RE_M[id]:RE_F[id];if(!D.t&&!D.c)return;
+  const a=st.act.find(x=>x.id===id&&x.mis===mis);
+  if(a){if(D.t){a.left+=D.t;a.tot+=D.t;}if(D.c)a.c+=c;if(v!=null)a.v=Math.max(a.v||0,v);a.d=d;return;}
+  st.act.push({id,mis,n:D.n,d,c:D.c?c:0,left:D.t||0,tot:D.t||0,v});}
+
+/* ── odds: every Synergy sent (host / local reads the battle log) ── */
+setInterval(()=>{try{
+  if(typeof S==='undefined'||!S||!reOn()||((typeof NET!=='undefined')&&NET.view))return;
+  reSt('p');const L=S.log;if(!L)return;
+  if(RE.log!==L){RE.log=L;RE.lp=(L.pWaves||[]).length;RE.le=(L.eWaves||[]).length;}
+  const add=(side,w)=>{let lv=RE_LV[w.hand]||0;if(!lv&&w.fl)lv=3;if(lv){const st=reSt(side);st.odds=Math.min(100,st.odds+lv*5);}};
+  while((L.pWaves||[]).length>RE.lp)add('p',L.pWaves[RE.lp++]);
+  while((L.eWaves||[]).length>RE.le)add('e',L.eWaves[RE.le++]);
+  /* timers run with the match clock; a card left unopened opens itself after 15 s */
+  const dt=Math.max(0,S.matchTime-(RE.mt||S.matchTime));RE.mt=S.matchTime;
+  if(S.running&&!S.preMatch)['p','e'].forEach(side=>{const st=reSt(side);
+    st.act.forEach(a=>{if(a.tot)a.left-=dt;});st.act=st.act.filter(a=>!(a.tot&&a.left<=0));
+    if(st.pend.length&&S.matchTime-st.pend[0].t0>=15)reOpen(side);});
+}catch(e){console.error(e);}},100);
+
+/* ── drawing: closed barracks, price, the fortune roll ── */
+function reBlock(side){side=side||reMe();if(!reOn()||!S.running)return false;
+  if(reHas(side,'closed')){if(side==='p'||((typeof NET!=='undefined')&&NET.flip))say('The Barracks are closed!','bad');return true;}
+  if(reHas(side,'hike')&&(side==='e'&&!(typeof NET!=='undefined'&&NET.flip)?AI.gold:S.gold)<DRAW_COST*2){if(side==='p'||NET.flip)say('Price Hike — you need '+(DRAW_COST*2)+'g','bad');return true;}
+  return false;}
+/* after paying for a card: Free Cards / Discount / Price Hike change the price */
+function reCost(side){side=side||reMe();if(!reOn())return;const purse=side==='e'&&!((typeof NET!=='undefined')&&NET.flip)?'ai':'s';
+  let d=0;if(reCount(side,'free')>0){reUse(side,'free');d=DRAW_COST;}else if(reHas(side,'disc'))d=Math.floor(DRAW_COST/2);
+  if(reHas(side,'hike'))d-=DRAW_COST;
+  if(!d)return;if(purse==='ai')AI.gold=Math.max(0,AI.gold+d);else{S.gold=Math.max(0,S.gold+d);flyText((d>0?'+':'')+d+'g',d>0);}}
+/* the roll: true = this card was a fortune card (paid for, not placed) */
+function reTry(fromFill,side){side=side||reMe();if(!reOn()||!S.running)return false;const st=reSt(side);
+  if(!(st.odds>0)||Math.random()*100>=st.odds)return false;
+  const ai=side==='e'&&!((typeof NET!=='undefined')&&NET.flip);
+  if(ai)AI.gold-=DRAW_COST;else{S.gold-=DRAW_COST;flyText('-'+DRAW_COST+'g');}
+  st.odds=0;const pick=RE_ALL[Math.floor(Math.random()*RE_ALL.length)],D=pick.mis?RE_M[pick.id]:RE_F[pick.id];
+  const c=D.c?RE_R(D.c[0],D.c[1]):0,v=D.v?D.v():null;
+  const card={id:pick.id,mis:pick.mis,c,v,n:D.n,d:D.d(D.c?c:v),k:++st.seq,t0:S.matchTime};
+  try{snd('coin');}catch(e){}
+  if(ai)reApply(side,card);else st.pend.push(card);
+  if(!fromFill){S.primed=false;}
+  renderSlots();renderHUD();return true;}
+/* the card is opened (tap, 15 s, or the computer at once) */
+function reOpen(side){const st=reSt(side);const card=st.pend.shift();if(card)reApply(side,card);}
+function reSay(side,mine,theirs,kind){/* Counsel: each player's own setting decides */
+  if(side==='p')netSay(mine,kind,theirs,kind);else netSay(theirs,kind,mine,kind);}
+function reApply(side,card){if(!S||!S.running)return;const foe=reFoe(side),id=card.id;
+  if(card.mis){const D=RE_M[id],dv=D.dv(card.v);
+    reSay(side,'Misfortune sent — '+D.n+': '+card.d,'Misfortune! '+D.n+' — '+dv,'bad');
+    reMis(foe,id,card.v);reAddAct(foe,id,true,card.c||1,dv,card.v);}
+  else{const D=RE_F[id];
+    reSay(side,'Fortune — '+D.n+': '+card.d,'Your opponent opened a fortune: '+D.n+'.','good');
+    reFort(side,id,card.v,card.c);reAddAct(side,id,false,card.c,card.d,card.v);}
+  try{renderAll();}catch(e){}}
+function rePurse(side,amt){if(side==='p')S.gold+=amt;else AI.gold+=amt;}
+function reFort(side,id,v,c){const foe=reFoe(side);
+  if(id==='gold'){rePurse(side,v);if(side==='p')flyText('+'+v,true);}
+  else if(id==='ready'){if(side==='p'){S.energyReady=true;S.energyProgress=1;}else{AI.energyReady=true;AI.energyProgress=1;}}
+  else if(id==='reinf'){const m=S;for(let i=0;i<5;i++)setTimeout(()=>{if(S===m&&S.running)spawnUnit(fodderSuit(i),0,'fodder',side,1,1,1,'none',1,null,0,1,null);},i*400);}
+  else if(id==='repair'){(S.barr?S.barr[side]:[]).forEach(b=>{if(b.alive&&b.hp<b.max){b.hp=b.max;b._rallied=true;barrDamage(b,0);}});}
+  else if(id==='heal'){if(side==='p')S.pBaseHP=Math.min(BASE_HP,S.pBaseHP+v);else S.eBaseHP=Math.min(BASE_HP,S.eBaseHP+v);}
+  else if(id==='freeze'){const until=performance.now()+5000;S.units.forEach(t=>{if(!t.alive||t.side!==foe)return;t.stunUntil=Math.max(t.stunUntil||0,until);
+    if(t.el){if(!t.el.querySelector('.stunbolt'))t.el.insertAdjacentHTML('beforeend','<div class="stunbolt"></div>');t.el.classList.add('stunned');
+      setTimeout(()=>{if(t.el&&(t.stunUntil||0)<=performance.now()+50){t.el.classList.remove('stunned');const b=t.el.querySelector('.stunbolt');if(b)b.remove();}},5050);}});}
+  else if(id==='dragon'){try{cdSweep(side,'pair');}catch(e){}}}
+/* misfortunes that happen at once (on the victim's slots) */
+function reSlotsOf(side){return side==='p'?S.slots:AI.slots;}
+function reSetSlot(side,i,arr){if(side==='p')S.slots[i]=arr;else AI.slots[i]=arr;}
+function reBustFx(side,i,burned){if(side==='p'){bustFx(i,burned);try{snd('bust');}catch(e){}}
+  else if((typeof NET!=='undefined')&&NET.online&&NET.role==='host'){NET.out.push(['bust',i,burned]);}}
+function reMis(victim,id,v){const sl=reSlotsOf(victim);
+  if(id==='scatter'){for(let k=0;k<v;k++){const c=peek();if(!c)break;S.shoe.pop();const i=Math.floor(Math.random()*5);const slot=reSlotsOf(victim)[i];slot.push(c);
+      reShield(slot,victim);
+      if(evalHand(slot).bust){const burned=slot.slice();S.discard.push(...burned);reSetSlot(victim,i,[]);reBustFx(victim,i,burned);}}}
+  else if(id==='burn'){const full=[0,1,2,3,4].filter(i=>sl[i].length);if(full.length){const i=full[Math.floor(Math.random()*full.length)],burned=sl[i].slice();S.discard.push(...burned);reSetSlot(victim,i,[]);reBustFx(victim,i,burned);}}
+  else if(id==='shuffle'){const full=[0,1,2,3,4].filter(i=>sl[i].length),rest=[0,1,2,3,4].filter(i=>!sl[i].length);
+    const pool=full.length>=2?full:full.concat(rest);if(pool.length>=2){const a=pool.splice(Math.floor(Math.random()*pool.length),1)[0],b=pool[Math.floor(Math.random()*pool.length)];
+      const t=sl[a];reSetSlot(victim,a,sl[b]);reSetSlot(victim,b,t);}}}
+/* Bust Shield: the card that would bust is thrown away instead */
+function reShield(slot,side){side=side||reMe();if(!reOn()||!slot.length||!evalHand(slot).bust||reCount(side,'shield')<=0)return false;
+  reUse(side,'shield');S.discard.push(slot.pop());
+  if(side==='p'||((typeof NET!=='undefined')&&NET.flip))say('Bust Shield! That card was thrown away.','good');return true;}
+/* Rising / Muddled Synergy: the next Synergy's bonus is doubled / halved */
+function reBuff(b,hand,side){if(!reOn()||!b||!hand||hand==='none'||hand==='high')return b;
+  let m=1;if(reCount(side,'rise')>0){reUse(side,'rise');m*=2;}if(reCount(side,'muddle')>0){reUse(side,'muddle');m*=.5;}
+  if(m===1)return b;const o=Object.assign({},b);['hp','atk','spd','aspd','defPct'].forEach(k=>{if(typeof o[k]==='number')o[k]=1+(o[k]-1)*m;});
+  if(o.def)o.def*=m;if(o.fx)o.fx*=m;return o;}
+/* Extra Wave: 1 wave (5 soldiers) above the soldier limit */
+function reExtra(side,on,ready){return reOn()&&reHas(side,'extra')&&on+ready<=capNow()+5;}
+/* Free Reroll in the middle of the battle: only the cards already in the slots */
+function reFreeReroll(){if(!reOn()||S.preMatch||!S.running)return false;const side=reMe();if(reCount(side,'reroll')<=0)return false;
+  if(!S.slots.some(s=>s.length))return true;reUse(side,'reroll');
+  S.slots.forEach((cards,i)=>{if(!cards.length)return;const n=cards.length;S.discard.push(...cards);const nw=[];for(let k=0;k<n;k++){const c=peek();if(!c)break;nw.push(S.shoe.pop());}
+    S.slots[i]=nw;if(evalHand(nw).bust){S.discard.push(...nw);S.slots[i]=[];bustFx(i,nw);}});
+  snd('card_shuffle');say('Free reroll!','good');renderAll();return true;}
+{const _dn=doNewHand;doNewHand=function(){if(reOn()&&(typeof NET!=='undefined')&&NET.view&&!S.preMatch&&NET.reV&&NET.reV.fr>0){netSend({t:'in',a:'new'});return;}return _dn.apply(this,arguments);};}
+
+/* ── gold: Gold Rush, Thief; Bounty ── */
+{const _inc=incomeFor;incomeFor=function(side){if(!reOn())return _inc.apply(this,arguments);
+  const raw=x=>_inc(x)*(reHas(x,'rush')?2:1),foe=reFoe(side),me=raw(side),them=raw(foe);
+  const take=(t,from)=>{const a=reGet(t,'thief');return a?Math.ceil(from*(a.v||5)/100):0;};
+  return Math.max(0,me-take(foe,me)+take(side,them));};}
+{const _k=killUnit;killUnit=function(u){const ex=reOn()&&u&&u.alive?(u.side==='e'?'p':'e'):null;const r=_k.apply(this,arguments);
+  if(ex&&reHas(ex,'bounty')){const b=bountyFor(u);if(ex==='p'){S.gold+=b;floatGoldAt(u.x,'+'+b);}else AI.gold+=b;}return r;};}
+/* ── fighting: Battle Cry, Weak Arms, Iron Wall ── */
+{const _dd=dealDamage;dealDamage=function(t,amt,att){if(reOn()&&t&&amt>0){
+  if(att&&att.side&&att.side!==t.side){if(reHas(att.side,'cry'))amt*=1.25;if(reHas(att.side,'weak'))amt*=.75;}
+  if(t.side&&reHas(t.side,'wall'))amt*=.5;}return _dd.call(this,t,amt,att);};}
+/* ── Peek: the top card face-up; Fog of War: your totals hidden ── */
+{const _ro=renderOpenShoe;renderOpenShoe=function(){if(reOn()&&reHas('p','peek')&&S){const o=S.openShoe;S.openShoe=true;try{return _ro.apply(this,arguments);}finally{S.openShoe=o;}}return _ro.apply(this,arguments);};}
+function reFog(){return reOn()&&reHas('p','fog');}
+
+/* ── what the online guest sees ── */
+{const _gv=netGuestView;netGuestView=function(){const v=_gv.apply(this,arguments);if(reOn()){const st=reSt('e');
+  v.re={o:st.odds,a:st.act.map(a=>({id:a.id,mis:a.mis,n:a.n,d:a.d,c:a.c,left:a.left,tot:a.tot,v:a.v})),p:st.pend[0]||null,fr:reCount('e','reroll')};
+  if(reHas('e','peek'))v.oS=true;}return v;};}
+{const _ap=netApplySnap;netApplySnap=function(m){if(m&&m.v)NET.reV=m.v.re||null;return _ap.apply(this,arguments);};}
+{const _in=netOnInput;netOnInput=function(m){if(m&&m.a==='reo'){if(NET.online&&NET.role==='host'&&reOn()&&S.running)reOpen('e');return;}return _in.apply(this,arguments);};}
+
+/* ── the screen: the fortune card, mini cards in the Synergy box, the odds bar above Send ── */
+const REU={shown:null,tipFor:null};
+function reStageXY(el){const st=$('stage'),sr=st.getBoundingClientRect(),k=sr.width/st.offsetWidth||1,r=el.getBoundingClientRect();
+  return{x:(r.left-sr.left)/k,y:(r.top-sr.top)/k,w:r.width/k,h:r.height/k};}
+function reUIBuild(){const st=$('stage');if(!st||$('reRow'))return;
+  st.insertAdjacentHTML('beforeend','<div id="reBar" hidden><i></i></div><div id="reRow" hidden></div><div id="reShow"></div><div id="reTip" hidden></div>');}
+function reTap(){const v=reView();if(!v.p)return;const el=$('reShow').querySelector('.rc');if(el&&!el.classList.contains('rip'))el.classList.add('rip');
+  if((typeof NET!=='undefined')&&NET.view)netSend({t:'in',a:'reo'});else reOpen('p');}
+function reUI(){try{
+  reUIBuild();const on=reOn()&&HM.inGame&&S&&(S.running||S.preMatch);document.body.classList.toggle('wg-re',!!on);
+  const row=$('reRow'),bar=$('reBar'),show=$('reShow');if(!row)return;
+  if(!on){row.hidden=true;bar.hidden=true;show.innerHTML='';REU.shown=null;$('reTip').hidden=true;return;}
+  const v=reView(),sd=reStageXY($('send'));
+  {const fg=reFog();if(fg!==REU.fog){REU.fog=fg;try{renderSlots();}catch(e){}}}
+  /* odds bar */
+  bar.hidden=false;bar.style.left=(sd.x+sd.w*.12)+'px';bar.style.width=(sd.w*.8)+'px';bar.style.top=(sd.y-9)+'px';
+  bar.style.setProperty('--w',Math.min(100,v.o||0)+'%');bar.classList.toggle('full',(v.o||0)>=100);
+  /* the fortune card in the middle */
+  const p=v.p,key=p?(p.k+':'+p.id):null;
+  if(key!==REU.shown){const old=show.querySelector('.rc');
+    if(old&&!old.classList.contains('rip')){old.classList.add('rip');}
+    if(old)setTimeout(()=>old.remove(),760);
+    REU.shown=key;
+    if(p){const el=document.createElement('div');el.className='rc'+(p.mis?' mis':'');
+      el.innerHTML='<div class="half l"></div><div class="half r"></div><div class="tx"><div class="kd">'+(p.mis?'MISFORTUNE':'FORTUNE')+'</div><div class="nm">'+p.n+'</div><div class="ds">'+p.d+'</div>'
+        +(p.mis?'<div class="who">For your opponent</div>':'')+'<div class="tap">Tap to open</div></div>';
+      el.onclick=e=>{e.stopPropagation();reTap();};setTimeout(()=>show.appendChild(el),old?250:0);}}
+  /* mini cards, where the Synergy bonuses used to be */
+  const sig=v.a.map(a=>a.id+(a.mis?'m':'')+':'+(a.c||0)).join('|');
+  if(row.dataset.sig!==sig){row.dataset.sig=sig;row.innerHTML='';v.a.forEach((a,i)=>{const m=document.createElement('div');m.className='mc'+(a.mis?' mis':'');m.dataset.i=i;
+    m.innerHTML=a.tot?'<span class="t"></span>':'<span class="n">'+a.c+'</span>';
+    m.onmouseenter=()=>reTipShow(m,i);m.onmouseleave=()=>{$('reTip').hidden=true;REU.tipFor=null;};
+    m.onclick=e=>{e.stopPropagation();if(REU.tipFor===i){$('reTip').hidden=true;REU.tipFor=null;}else reTipShow(m,i);};row.appendChild(m);});}
+  row.querySelectorAll('.mc').forEach(m=>{const a=v.a[+m.dataset.i];if(!a||!a.tot)return;m.style.setProperty('--p',1-Math.max(0,a.left)/a.tot);const t=m.querySelector('.t');if(t)t.textContent=Math.max(0,Math.ceil(a.left))+'s';});
+  row.hidden=!v.a.length;row.classList.toggle('many',v.a.length>6);const mw=Math.max(280,sd.w);row.style.maxWidth=mw+'px';
+  {const W=$('stage').offsetWidth,rw=Math.min(mw,row.offsetWidth);row.style.left=Math.max(6,Math.min(W-rw-6,sd.x+sd.w/2-rw/2))+'px';}row.style.top=(sd.y+sd.h+84)+'px';
+  if(REU.tipFor!=null){const m=row.querySelector('.mc[data-i="'+REU.tipFor+'"]');if(m)reTipShow(m,REU.tipFor);else{$('reTip').hidden=true;REU.tipFor=null;}}
+  /* the Reroll button lights up for free rerolls */
+  const nb=$('newHand'),ct=$('newCt');if(nb){const fr=v.fr||0,use=fr>0&&S.running&&!S.preMatch&&S.slots.some(s=>s.length);
+    if(use){nb.disabled=false;nb.classList.add('re-free');if(ct){ct.hidden=false;ct.textContent=' '+fr;}}
+    else if(nb.classList.contains('re-free')){nb.classList.remove('re-free');if(ct)ct.textContent=' '+newHandUses;}}
+}catch(e){console.error(e);}}
+function reTipShow(m,i){const v=reView(),a=v.a[i];if(!a)return;REU.tipFor=i;const t=$('reTip');t.className=a.mis?'mis':'';
+  t.innerHTML='<b>'+(a.mis?'Misfortune · ':'')+a.n+'</b>'+a.d+'<i>'+(a.tot?Math.max(0,Math.ceil(a.left))+'s left':a.c+' left')+'</i>';t.hidden=false;
+  const r=reStageXY(m),st=$('stage'),W=st.offsetWidth;t.style.left=Math.max(6,Math.min(W-t.offsetWidth-6,r.x+r.w/2-t.offsetWidth/2))+'px';t.style.top=(r.y-t.offsetHeight-8)+'px';}
+document.addEventListener('click',()=>{if(REU.tipFor!=null){const t=$('reTip');if(t)t.hidden=true;REU.tipFor=null;}});
+setInterval(reUI,200);
+{const _rh=renderHUD;renderHUD=function(){const r=_rh.apply(this,arguments);if(reOn())reUI();return r;};}
+
+/* ── the War Games card ── */
+WG_ART.redenv='menu/wg_redenv.webp';
+{const i=WG_CARDS.findIndex(m=>m.soon);const m={id:'redenv',name:'Red Envelopes',desc:'Feeling lucky?',
+  rules:['New fortune cards are introduced that give you random boosts throughout the game.','Every Synergy you send increases your odds of getting a fortune.','At 5:00 the Barracks holds only A, 10, J, Q, K.']};
+  if(i>=0)WG_CARDS.splice(i,1,m);else WG_CARDS.push(m);}
+{const _ws=wgSetup;wgSetup=function(){const r=_ws.apply(this,arguments);try{const R=wgRoot();if(R&&!R.getElementById('wgCss3')){const st=document.createElement('style');st.id='wgCss3';
+  st.textContent='#screen-wargames .bc-wg-redenv{--art:url(menu/wg_redenv.webp)}';R.appendChild(st);}}catch(e){}return r;};}
 </script>
 </body>
 </html>
