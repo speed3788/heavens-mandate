@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.18</title>
+<title>Heaven's Mandate · Build 13.20</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.18</div>
+    <div class="sub">Build #13.20</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -1403,7 +1403,7 @@ function sendMs(){return S.phase>=2?ENERGY_MS_P2:ENERGY_MS;}
 function newState(){
   const shoe=buildShoe();const slots=[[],[],[],[],[]];
   for(let i=0;i<5;i++)slots[i].push(shoe.pop());
-  return{gold:START_GOLD,shoe,discard:[],slots,primed:false,dragging:false,fresh:true,waves:0,
+  return{gold:(window.wgStartGold?wgStartGold():START_GOLD),shoe,discard:[],slots,primed:false,dragging:false,fresh:true,waves:0,
     pBaseHP:BASE_HP,eBaseHP:BASE_HP,
     units:[],
     matchTime:0,phase:1,running:false,waiting:true,preMatch:false,preMatchTime:PREMATCH_SECS,
@@ -1470,7 +1470,7 @@ function renderSlots(justPlaced){
     const icon=firstSuit?suitIconHTML(firstSuit):'';
     badgeEls[i].className='badge b-'+info.tier;
     const _bonus=T.bonus;const _role={'\u2663':'TANK','\u2660':'LANCER','\u2666':'VANGUARD','\u2665':'SUPPORT'}[firstSuit];const _lbl=(_role&&T.label&&T.label!=='BUST')?T.label.replace(' RANK',' '+_role):T.label;
-    badgeEls[i].innerHTML='<div class="sum">'+icon+sumHTML+'</div><div class="tier">'+_lbl+'</div><div class="bonus">'+_bonus+'</div>';
+    badgeEls[i].innerHTML='<div class="sum">'+icon+((window.schOn&&schOn()&&info.tier!=='empty')?'':sumHTML)+'</div><div class="tier">'+_lbl+'</div><div class="bonus">'+_bonus+'</div>';
     if(justPlaced===i){badgeEls[i].classList.add('pop');setTimeout(()=>badgeEls[i].classList.remove('pop'),350);}
     {const RK={recruit:0,tempered:1,c21:2,natural:3};window._ptier=window._ptier||[];const was=RK[window._ptier[i]]||0,now=RK[info.tier]||0;
      if(justPlaced===i&&now>was&&now>=1&&slotEls[i]){const w=document.createElement('i');w.className='rankswirl r-'+info.tier;slotEls[i].appendChild(w);setTimeout(()=>w.remove(),950);}
@@ -1852,9 +1852,9 @@ function dropCard(i,faceUp){
   if(S.gold<DRAW_COST){say(noGoldMsg(),'bad');S.primed=false;renderSlots();renderHUD();return false;}
   const c=peek();if(!c){say('No cards','warn');S.primed=false;renderSlots();renderHUD();return false;}
   S.shoe.pop();S.gold-=DRAW_COST;S.primed=false;if(S.log)S.log.pCards++;
-  const slot=S.slots[i];slot.push(c);const info=evalHand(slot);if(info.bust&&S.log)S.log.pBusts++;
+  const slot=S.slots[i];slot.push(c);if(window.schPaid)schPaid(slot);const info=evalHand(slot);if(info.bust&&S.log)S.log.pBusts++;
   flyText('-'+DRAW_COST+'g');
-  if(info.bust){const burned=slot.slice();S.discard.push(...burned);S.slots[i]=[];
+  if(info.bust){if(window.schRefund)schRefund(slot,false);const burned=slot.slice();S.discard.push(...burned);S.slots[i]=[];
     renderSlots();renderHUD();bustFx(i,burned);snd('coin');snd('bust');say('BUST!','bad');return true;}
   renderSlots(i);renderHUD();snd('card_land');snd('coin');
   if(info.tier==='natural'){snd('hero_awaken');if(S.log)S.log.pNat++;say('CELESTIAL RANK! HERO AWAKENED','nat');}
@@ -1873,7 +1873,7 @@ function fillAll(){
     if(S.gold<DRAW_COST)break;
     const c=peek();if(!c)break;
     S.shoe.pop();S.gold-=DRAW_COST;if(S.log)S.log.pCards++;
-    S.slots[i].push(c);
+    S.slots[i].push(c);if(window.schPaid)schPaid(S.slots[i]);
     const info=evalHand(S.slots[i]);if(info.bust&&S.log)S.log.pBusts++;
     if(info.bust){S.discard.push(...S.slots[i]);S.slots[i]=[];sfxCardBust();}
     filled++;
@@ -2564,7 +2564,7 @@ const AI={
 };
 
 function aiReset(){
-  AI.gold=START_GOLD;AI.slots=[[],[],[],[],[]];
+  AI.gold=(window.wgStartGold?wgStartGold():START_GOLD);AI.slots=[[],[],[],[],[]];
   AI.energyProgress=0;AI.energyReady=false;
   AI.drawClock=0;AI.goldClock=0;AI.opened=false;AI.patience=0;
   AI.attnState='DRAFTING';AI.attnClock=0;AI.attnDuration=4000;
@@ -2581,10 +2581,10 @@ function aiDraw(slotIdx){
   const c=S.shoe.pop();
   AI.gold-=DRAW_COST;if(S.log)S.log.eCards++;
   const slot=AI.slots[slotIdx];
-  slot.push(c);
+  slot.push(c);if(window.schPaid)schPaid(slot);
   // bust check — same rule as the player
   const info=evalHand(slot);
-  if(info.bust){S.discard.push(...slot);AI.slots[slotIdx]=[];sfxCardBust(.4);if(S.log)S.log.eBusts++;}
+  if(info.bust){if(window.schRefund)schRefund(slot,true);S.discard.push(...slot);AI.slots[slotIdx]=[];sfxCardBust(.4);if(S.log)S.log.eBusts++;}
   return true;
 }
 
@@ -5292,7 +5292,7 @@ html, .hm-body {
         <div class="inner pf-unlock pf-unlock-bottom">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#4a3a18" stroke-width="1"/><path d="M14 8v6M14 18v2" stroke="#c9a84c" stroke-width="1.8" stroke-linecap="round"/></svg>
           <div class="pf-unlock-txt"><div class="pf-unlock-h">Unlock Full Game</div>
-            <div class="pf-unlock-s">One-time $2.99 purchase saves all match history and Elo across sessions.</div></div>
+            <div class="pf-unlock-s">One-time $3.99 purchase saves all match history and Elo across sessions.</div></div>
           <button type="button" class="pf-unlock-btn" onclick="openPaywall()">Unlock</button>
         </div>
         </div></div>
@@ -6012,7 +6012,7 @@ html, .hm-body {
           <div class="settings-row">
             <div class="settings-row-left">
               <div class="settings-row-label">Unlock Full Access</div>
-              <div class="settings-row-sub">$2.99 one-time · no subscription</div>
+              <div class="settings-row-sub">$3.99 one-time · no subscription</div>
             </div>
             <button onclick="openPaywall()" class="settings-row-action">View</button>
           </div>
@@ -6121,7 +6121,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.18 · Prototype</span>
+            <span class="settings-row-value">#13.20 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -6191,10 +6191,10 @@ html, .hm-body {
         </div>
       </div>
       <div class="paywall-price">
-        <div class="paywall-amount">$2.99</div>
+        <div class="paywall-amount">$3.99</div>
         <div class="paywall-amount-sub">One-time purchase · no subscription</div>
       </div>
-      <button class="paywall-cta">Unlock Full Access — $2.99</button>
+      <button class="paywall-cta">Unlock Full Access — $3.99</button>
       <button class="paywall-dismiss" onclick="closePaywall()">Continue as Guest</button>
       
     </div>
@@ -6357,9 +6357,11 @@ html, .hm-body {
   <div class="hm-bootbtns" id="hmBootBtns" hidden>
     <button class="hm-bb locked" type="button" id="hmSignBtn" aria-disabled="true"><b>Sign In / Create Account</b><small id="hmSignSub">Coming soon</small></button>
     <button class="hm-bb go" type="button" id="hmGuestBtn"><b>Play as Guest</b><small>Guest progress isn't saved</small></button>
+    <div class="hm-disc">Inspired by the Three Kingdoms, but very loosely.</div>
   </div>
 </div>
 
+<style>#hmBoot .hm-disc{margin-top:8px;font-family:"Crimson Pro",Georgia,serif;font-style:italic;font-size:16px;color:rgba(90,72,52,.85);text-align:center;letter-spacing:.02em;white-space:nowrap;align-self:center}</style>
 <style id="hm139">
 /* 13.9 shared VS row (Choose Your Trial + Skirmish) */
 .hm-mvs{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 0 12px}
@@ -8743,7 +8745,7 @@ const CD={AT:300,RANKS:['A','10','J','Q','K'],
 {const _c=capNow;capNow=function(){return cdOn()?19:_c.apply(this,arguments);};}
 {const _k=costForTime;costForTime=function(t){return cdOn()?10:_k.apply(this,arguments);};}
 /* the normal game's own dragons (Mandate / Nine Dragons / Emperor) are replaced by this mode's dragons */
-{const _m=mandateSweep;mandateSweep=function(){if(cdOn())return;return _m.apply(this,arguments);};}
+{const _m=mandateSweep;mandateSweep=function(){if(window.cdDragons?cdDragons():cdOn())return;return _m.apply(this,arguments);};}
 
 function cdSweep(side,hand){
   const dmg=CD.DMG[hand],kind=CD.KIND[hand];if(!dmg||!S.running)return;
@@ -8807,7 +8809,7 @@ setInterval(()=>{try{if(!cdOn()||!(typeof NET!=='undefined'&&NET.view)||!S)retur
 const WG_KEY='hm_wargames_v1';
 {const _r=pfRecord;pfRecord=function(){if(HM.mode!=='wargames')return _r.apply(this,arguments);
   try{const L=S.log;if(!L)return;let v;try{v=JSON.parse(localStorage.getItem(WG_KEY)||'null');}catch(e){}if(!v||!Array.isArray(v.matches))v={matches:[]};
-    v.matches.push({t:Date.now(),mode:'clash',opp:HM.opp,res:S.eBaseHP<=0?'win':(S.surrendered?'surr':'loss'),dur:Math.round(L.duration||0),waves:(L.pWaves||[]).length});
+    v.matches.push({t:Date.now(),mode:window.WG_MODE||'clash',opp:HM.opp,res:S.eBaseHP<=0?'win':(S.surrendered?'surr':'loss'),dur:Math.round(L.duration||0),waves:(L.pWaves||[]).length});
     if(v.matches.length>200)v.matches=v.matches.slice(-200);localStorage.setItem(WG_KEY,JSON.stringify(v));}catch(e){}};}
 
 /* ── the War Games page (inside the menu, under PLAY) ── */
@@ -8923,6 +8925,254 @@ function hmWarJoin(){hmShow('hmWarMode',false);wgPool();hmOpenJoinCode();}
 {const _cj=hmCancelJoin;hmCancelJoin=function(){if(WG_ON){hmShow('hmJoin',false);hmShow('hmWarMode',true);return;}return _cj.apply(this,arguments);};}
 {const _ru=hmRoomUI;hmRoomUI=function(){const r=_ru.apply(this,arguments);try{if(WG_ON){$('hmRoomH').textContent='Clash of Dragons';
   $('hmPrivTxt').textContent=NET.pub?'Public — anyone pressing Find in Clash of Dragons can join':'Private — only players with the code can join';}}catch(e){}return r;};}
+</script>
+<style>
+/* ═══ 13.20 WAR GAMES · Scholars ═══ */
+body.wg-sch .sh-chips{display:none!important}
+.oslot .osum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 26px/1 Cinzel,Georgia,serif;color:#f3e9d5;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;z-index:2}
+body.wg-sch .oslot .ocards{visibility:hidden}
+body:not(.wg-sch) .oslot .osum{display:none}
+.sch-note{display:block!important;color:#b0473a!important;font-style:italic;font-size:13px}
+.sch-lk{opacity:.45;pointer-events:none}
+</style>
+<script>
+/* ══ War Games modes ══
+   WG_MODE = which War Game is being played ('clash' | 'scholars'). Both share: no sieges, the 5:00 A·10·J·Q·K Barracks,
+   their own results list, missions/ranked untouched (cdOn()). Each mode has its own matchmaking pool.
+   Scholars: your slots hide the total (cards + suit stay; the 21 rank labels/glow/shout stay as a hint); the opponent's slots
+   show only their total (a bust just goes blank); a bust gives back 25% of the gold spent on that slot (both sides);
+   start with 250 gold; Synergy box = hand + DPS only; HP bar & glow, Synergy bars, floating DPS numbers and Zhuge Liang's
+   Counsel are off and locked ("Off in Scholars"). The normal game's dragons stay. */
+var WG_MODE='clash';
+const WG_POOL={clash:'hm101-wgcod-',scholars:'hm101-wgsch-'};
+const WG_NAME={clash:'Clash of Dragons',scholars:'Scholars'};
+function cdDragons(){return cdOn()&&WG_MODE==='clash';}
+function schOn(){return cdOn()&&WG_MODE==='scholars'&&!!HM.inGame;}
+function wgStartGold(){return (cdOn()&&WG_MODE==='scholars')?250:START_GOLD;}
+wgPool=function(){WG_ON=true;NET_PREFIX=WG_POOL[WG_MODE]||WG_POOL.clash;};
+/* Clash dragons only in Clash of Dragons */
+{const _l=cdLaunch;cdLaunch=function(){if(WG_MODE!=='clash')return;return _l.apply(this,arguments);};}
+/* names in the search / room pop-ups */
+{const _q=hmQuickJoin;hmQuickJoin=function(){if(WG_ON)NET_PREFIX=WG_POOL[WG_MODE]||WG_POOL.clash;const r=_q.apply(this,arguments);
+  if(WG_ON){try{$('hmSearchTxt').textContent='Searching for a '+WG_NAME[WG_MODE]+' opponent…';$('hmSearchH').textContent=WG_NAME[WG_MODE];}catch(e){}}
+  else{try{$('hmSearchH').textContent='Skirmish';}catch(e){}}return r;};}
+{const _ru=hmRoomUI;hmRoomUI=function(){const r=_ru.apply(this,arguments);try{if(WG_ON){$('hmRoomH').textContent=WG_NAME[WG_MODE];
+  $('hmPrivTxt').textContent=NET.pub?'Public — anyone pressing Play in '+WG_NAME[WG_MODE]+' can join':'Private — only players with the code can join';}}catch(e){}return r;};}
+/* Join by Code in War Games finds the room in any War Games mode (the room's mode wins) */
+{const _jc=hmJoinByCode;hmJoinByCode=async function(){if(!WG_ON)return _jc.apply(this,arguments);
+  const code=$('hmCodeIn').value.trim().toUpperCase();if(code.length!==4){$('hmJoinErr').textContent='Room codes are 4 letters/numbers.';return;}
+  const b=$('hmJoinBtn');b.disabled=true;$('hmJoinErr').textContent='';b.textContent='Joining…';
+  try{netDrop();const p=await netGuestPeer();let r='none';
+    for(const m of [WG_MODE].concat(Object.keys(WG_POOL).filter(k=>k!==WG_MODE))){r=netUse(await netTry(p,WG_POOL[m]+'r-'+code));
+      if(r!=='none'){if(r==='ok'){WG_MODE=m;NET_PREFIX=WG_POOL[m];}break;}}
+    if(r==='ok'){hmShow('hmJoin',false);hmEnterAsGuest();}
+    else $('hmJoinErr').textContent=r==='full'?'That room already has two players.':'No room found with that code.';}
+  catch(e){$('hmJoinErr').textContent=netWhy(e);}
+  b.disabled=false;b.textContent='Join';};}
+/* ── Scholars: bust refund (25% of what that slot cost) ── */
+const SCH_PAID=new WeakMap();   // slot array → {f: first card, sp: gold spent}
+function schPaid(slot){if(!schOn()||!slot.length)return;let r=SCH_PAID.get(slot);if(!r||r.f!==slot[0]){r={f:slot[0],sp:0};SCH_PAID.set(slot,r);}r.sp+=DRAW_COST;}
+function schRefund(slot,isAI){if(!schOn()||!slot.length)return;const r=SCH_PAID.get(slot);SCH_PAID.delete(slot);if(!r||r.f!==slot[0])return;const g=Math.floor(r.sp/4);if(!g)return;
+  if(isAI){AI.gold+=g;return;}
+  S.gold+=g;if((typeof NET!=='undefined')&&NET.flip)flyText('+'+g+'g',true);else setTimeout(()=>{try{flyText('+'+g+'g',true);renderHUD();}catch(e){}},420);}
+
+/* ── Scholars: the opponent's slots show their total instead of cards ── */
+{const _ro=renderOppRow;renderOppRow=function(){const r=_ro.apply(this,arguments);const on=schOn();
+  for(let i=0;i<5;i++){const slot=document.querySelector('.oslot[data-o="'+i+'"]');if(!slot)continue;
+    let o=slot.querySelector('.osum');
+    if(!on){if(o&&o.textContent)o.textContent='';continue;}
+    slot.classList.remove('bust');
+    const cards=AI.slots[i]||[],t=cards.length?String(evalHand(cards).sum):'';
+    if(!o){o=document.createElement('div');o.className='osum';slot.appendChild(o);}
+    if(o.textContent!==t)o.textContent=t;
+    const dot=slot.querySelector('.empty-dot');if(dot){const v=t?'hidden':'';if(dot.style.visibility!==v)dot.style.visibility=v;}}
+  return r;};}
+
+/* ── Scholars: helpers that are off and locked ── */
+{const _o=hmOpt;hmOpt=function(k){if((k==='hm_hpglow'||k==='hm_synbars')&&schOn())return false;return _o.apply(this,arguments);};}
+{const _h=hmHpGlow;hmHpGlow=function(){if(schOn())return hmOptUI();return _h.apply(this,arguments);};}
+{const _s=hmSynBars;hmSynBars=function(){if(schOn())return hmOptUI();return _s.apply(this,arguments);};}
+{const _c=hmCounselOn;hmCounselOn=function(){if(schOn())return false;return _c.apply(this,arguments);};}
+{const _f=floatDmg;floatDmg=function(){if(schOn())return;return _f.apply(this,arguments);};}
+{const _d=hmDmgNums;hmDmgNums=function(){if(schOn()){try{gfxUI();}catch(e){}return;}return _d.apply(this,arguments);};}
+const SCH_TOG=[['hpTgl','hmHpOn'],['synTgl','hmSynOn'],['dmgTgl','hmDpsOn'],['counselTgl','hmCounselOn']];
+function schLockUI(on){try{const R=hmSR&&hmSR();
+  SCH_TOG.forEach(([a,b])=>{
+    const t=R&&R.getElementById(a);if(t){const row=t.closest('.settings-row'),sub=row&&row.querySelector('.settings-row-sub'),n=sub&&sub.querySelector('.sch-note');
+      if(on){t.classList.remove('on');t.classList.add('sch-lk');t.setAttribute('aria-checked','false');t.setAttribute('aria-disabled','true');if(sub&&!n)sub.insertAdjacentHTML('beforeend','<span class="sch-note">Off in Scholars</span>');}
+      else if(t.classList.contains('sch-lk')){t.classList.remove('sch-lk');t.removeAttribute('aria-disabled');if(n)n.remove();}}
+    const g=document.getElementById(b);if(g){const row=g.closest('.hm-arow'),sm=row&&row.querySelector('.al'),n=sm&&sm.querySelector('.sch-note');
+      if(on){g.classList.remove('on');g.classList.add('sch-lk');g.disabled=true;g.setAttribute('aria-checked','false');if(sm&&!n)sm.insertAdjacentHTML('beforeend','<span class="sch-note">Off in Scholars</span>');}
+      else if(g.classList.contains('sch-lk')){g.classList.remove('sch-lk');g.disabled=false;if(n)n.remove();}}});}catch(e){}}
+let SCH_WAS=null;
+setInterval(()=>{const on=schOn();document.body.classList.toggle('wg-sch',on);
+  if(on!==SCH_WAS){SCH_WAS=on;try{hmOptUI();}catch(e){}try{hmCounselUI();}catch(e){}try{gfxUI();}catch(e){}if(!on)schLockUI(false);try{renderAll();}catch(e){}}
+  if(on)schLockUI(true);},300);
+</script>
+<div class="hm-ov hm-modal-bg" id="hmWarIntro" hidden onclick="if(event.target===this)hmWarIntro(false)">
+  <div class="hm-card" role="dialog" aria-modal="true" aria-labelledby="hmWarIntroH">
+    <div class="hms-k">NEW · WAR GAMES</div>
+    <h2 class="hm-h" id="hmWarIntroH">Welcome to War Games</h2>
+    <p class="hm-sub">War Games are new battlefields for Heaven's Mandate, each with its own rules of war.</p>
+    <ul class="hms-bul"><li>You're matched with a player online. If nobody is found, the computer steps in.</li><li><b>War Games don't count toward missions.</b> They're just for fun.</li></ul>
+    <button class="wgp-play sm" type="button" onclick="hmWarIntro(false)">GOT IT</button>
+  </div>
+</div>
+<style>
+/* ═══ 13.20 SCROLL POP-UPS: the old scroll, in parchment cream, unrolls up and down ═══ */
+.hm-ov.hms{padding:0!important}
+.hms-scroll{position:absolute;top:0;bottom:0;left:50%;width:min(560px,92%);transform:translateX(-50%);container-type:size;pointer-events:none}
+.hms-paper{position:absolute;inset:0;border-style:solid;border-width:0 42px;border-image:url(menu/scroll_body.webp) 0 54 fill / 0 42px stretch round;
+  clip-path:inset(50% 0 50% 0);filter:drop-shadow(0 0 18px rgba(0,0,0,.35))}
+.hms-paint{position:absolute;inset:0;background:var(--paint) 50% center/cover no-repeat;mix-blend-mode:multiply;opacity:.2;filter:grayscale(.7) sepia(.25) contrast(.95);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%)}
+.hms-roller{position:absolute;left:-36px;right:-36px;height:52px;top:50%;border-style:solid;border-width:0 60px;border-image-slice:0 78 fill;border-image-width:0 60px;border-image-repeat:stretch;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.hms-roller.t{margin-top:-52px;border-image-source:url(menu/roller_top.webp)}
+.hms-roller.b{border-image-source:url(menu/roller_bot.webp)}
+.hms.hms-open .hms-paper{animation:hmsUnroll .9s cubic-bezier(.3,.7,.3,1) forwards}
+.hms.hms-open .hms-roller.t{animation:hmsUp .9s cubic-bezier(.3,.7,.3,1) forwards}
+.hms.hms-open .hms-roller.b{animation:hmsDown .9s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes hmsUnroll{to{clip-path:inset(0 0 0 0)}}
+@keyframes hmsUp{to{transform:translateY(-52cqh)}}
+@keyframes hmsDown{to{transform:translateY(52cqh)}}
+.hms.hms-closing .hms-paper{clip-path:inset(0 0 0 0);animation:hmsShut .7s cubic-bezier(.5,0,.75,.4) forwards}
+.hms.hms-closing .hms-roller.t{transform:translateY(-52cqh);animation:hmsUpShut .7s cubic-bezier(.5,0,.75,.4) forwards}
+.hms.hms-closing .hms-roller.b{transform:translateY(52cqh);animation:hmsDownShut .7s cubic-bezier(.5,0,.75,.4) forwards}
+@keyframes hmsShut{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(50% 0 50% 0)}}
+@keyframes hmsUpShut{from{transform:translateY(-52cqh)}to{transform:translateY(0)}}
+@keyframes hmsDownShut{from{transform:translateY(52cqh)}to{transform:translateY(0)}}
+.hms.hms-closing{background:rgba(3,8,5,0)!important;backdrop-filter:none!important;transition:background .35s .35s;pointer-events:none}
+.gfx-none .hms .hms-paper,.gfx-none .hms .hms-roller{animation-duration:.01s!important}
+/* the writing */
+.hm-ov.hms .hm-card{position:absolute!important;inset:0 42px;width:auto!important;max-height:none!important;zoom:1!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:28px 26px 24px!important;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:auto;animation:none!important;text-align:center;color:#3a2516;
+  opacity:0;transition:opacity .35s;pointer-events:none}
+.hms.hms-open .hm-card{opacity:1;transition-delay:.55s;pointer-events:auto}
+.hms.hms-closing .hm-card{opacity:0;transition-delay:0s;transition-duration:.15s}
+.hms .hms-a,.hms .hms-b{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hms .hm-h{margin:0!important;font:700 24px/1.2 Cinzel,Georgia,serif!important;letter-spacing:.14em!important;color:#7a2a1c!important;text-transform:uppercase}
+.hms .hm-sub{margin:0!important;color:#4a3520!important;font-size:17px!important;line-height:1.45}
+.hms .hms-k{font:700 12px Cinzel,Georgia,serif;letter-spacing:.3em;color:#8a3a28}
+.hms .hm-choice,.hms .hm-diffs{display:flex!important;flex-direction:column;gap:12px!important;margin:0!important}
+.hms .hm-diff,.hms .hm-btn:not(.hm-ghost),.hms .tut-go{display:block!important;width:100%;font:700 15px Cinzel,Georgia,serif!important;letter-spacing:.1em!important;text-transform:none;border:0!important;border-radius:10px!important;
+  padding:12px 8px!important;background:#7c4f3a!important;color:#f6ecd8!important;cursor:pointer;box-shadow:0 2px 6px rgba(60,30,15,.25)!important;text-align:center!important;margin:0!important}
+.hms .hm-diff .dn{color:#f6ecd8!important;font:inherit!important}
+.hms .hm-diff:hover,.hms .hm-btn:not(.hm-ghost):hover{background:#6a4130!important}
+.hms .hm-diff:disabled,.hms .hm-diff.locked,.hms .hm-diff[aria-disabled="true"]{background:rgba(124,79,58,.35)!important;cursor:default}
+.hms .hm-chsub{margin:-8px 0 0!important;color:#4a3520!important;font-size:14px!important;line-height:1.35}
+.hms .hm-thint{color:#6e4a36!important;font-size:13px!important}
+.hms .hm-row{display:flex!important;flex-direction:column;align-items:center;gap:10px;margin:0!important;justify-content:center}
+.hm-ov.hms:not(#hz1):not(#hz2):not(#hz3):not(#hz4):not(#hz5):not(#hz6) .hm-card .hm-btn.hm-ghost{order:9;width:auto!important;font:700 14px Cinzel,Georgia,serif!important;letter-spacing:.16em!important;border:0!important;padding:8px 20px!important;background:none!important;color:#6e4a36!important;
+  text-decoration:underline;text-underline-offset:4px;box-shadow:none!important;cursor:pointer}
+.hms .hm-in{align-self:center;width:200px!important;font:700 34px Cinzel,Georgia,serif!important;letter-spacing:.4em!important;padding:10px 0 10px .4em!important;border:0!important;border-radius:12px!important;background:rgba(124,79,58,.12)!important;color:#3a2516!important}
+.hms .hm-err{color:#9b3324;min-height:0}
+.hms .hm-mvs{margin:0!important}
+.hms .hm-mvs img{border:0!important;box-shadow:0 2px 8px rgba(60,30,15,.3);background:#e4d6b8!important}
+.hms .tut-card-av{border:0!important;width:92px!important;height:92px!important;margin:0 auto!important;box-shadow:0 3px 10px rgba(60,30,15,.3)}
+.hms .tut-gift{margin:0 auto!important;border:0!important;background:rgba(124,79,58,.1)!important}
+.hms .hm-srow{margin:0!important}
+.hms .hm-trials{display:flex!important;flex-direction:column;align-items:stretch!important;gap:8px!important;margin:0!important}
+#hmDiff.hms .hm-trials .hm-diff-tut{background:#7c4f3a!important;border:0!important;box-shadow:0 2px 6px rgba(60,30,15,.25)!important;filter:none}
+#hmDiff.hms .hm-trials .hm-diff-tut .dn{color:#f6ecd8!important}
+.hms .hm-trials .hm-diff-tut{order:5}
+.hms .hm-tcell{gap:4px}
+.hms .hms-bul{margin:0;padding-left:18px;font-size:16px;line-height:1.45;color:#3a2516;display:flex;flex-direction:column;gap:4px;text-align:left}
+.hms .wgp-rules{text-align:left}
+.hms .wgp-lbl{font:700 12px Cinzel,Georgia,serif;letter-spacing:.24em;color:#8a3a28;margin-bottom:4px}
+.hms .wgp-rules ul{margin:0;padding-left:18px;font-size:16px;line-height:1.45;color:#3a2516;display:flex;flex-direction:column;gap:4px}
+.hms .wgp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hms .wgp-play{align-self:center;font:700 26px Cinzel,Georgia,serif;letter-spacing:.2em;color:#fff4dc;border:0;cursor:pointer;width:280px;max-width:100%;height:78px;padding:0 0 4px;
+  background:url(menu/banner_red.webp) center/100% 100% no-repeat;text-shadow:0 2px 6px rgba(60,0,0,.7)}
+.hms .wgp-play.sm{font-size:18px;letter-spacing:.12em;width:300px}
+.hms .wgp-note{margin:-6px 0 0;color:#4a3520;font-size:15px}
+/* phone held sideways: words on the left, buttons on the right */
+@media (max-height:500px){
+  .hms-scroll{width:min(680px,84%)}
+  .hm-ov.hms .hm-card{flex-direction:row;align-items:center;gap:22px;padding:14px 18px!important}
+  .hms .hms-a,.hms .hms-b{flex:1;gap:8px}
+  .hms .hm-h{font-size:19px!important}.hms .hm-sub{font-size:14px!important}.hms .hms-k{font-size:10px}
+  .hms .hms-bul,.hms .wgp-rules ul{font-size:13px;gap:2px}
+  .hms .wgp-play{width:220px;height:60px;font-size:22px}.hms .wgp-play.sm{font-size:14px;width:240px}
+  .hms .hm-diff,.hms .hm-btn:not(.hm-ghost),.hms .tut-go{padding:8px 6px!important;font-size:13px!important}
+  .hms .hm-chsub{font-size:12px!important;margin-top:-5px!important}
+  .hm-ov.hms:not(#hz1):not(#hz2):not(#hz3):not(#hz4):not(#hz5):not(#hz6) .hm-card .hm-btn.hm-ghost{padding:5px 16px!important;font-size:12px!important}
+  .hms .tut-card-av{width:56px!important;height:56px!important}
+  .hms .hm-mvs img{width:42px!important;height:42px!important}.hms .hm-mvs .side{width:84px!important}
+  .hms .tut-gift{padding:6px 10px!important}.hms .tut-gift img{width:36px;height:36px}
+  .hms .hm-in{font-size:26px!important;width:170px!important;padding:6px 0 6px .4em!important}
+  .hms .hm-trials{gap:5px!important}
+  .hms-roller{height:40px}.hms-roller.t{margin-top:-40px}
+}
+</style>
+<script>
+/* ══ 13.20: scroll pop-ups ══ */
+const HMS_ART={hmBattle:'menu/ink_card_skirmish.webp',hmCustom:'menu/ink_card_council.webp',hmJoin:'menu/ink_card_council.webp',hmDiff:'menu/ink_card_training.webp',
+  hmTutAsk:'menu/st_tent.webp',hmTutDone:'menu/st_tent.webp',hmSearch:'menu/ink_card_skirmish.webp',hmWarMode:'menu/wg_clash.webp',hmWarIntro:'menu/wg_soon.webp'};
+const HMS_A='.hm-h,.hm-mvs,.tut-card-av,.hms-k,.wgp-rules,.hm-card>.hm-sub';
+function hmsSetup(id){const ov=document.getElementById(id);if(!ov||ov.classList.contains('hms'))return;const card=ov.querySelector('.hm-card');if(!card)return;
+  ov.classList.add('hms');card.style.width='';
+  const sc=document.createElement('div');sc.className='hms-scroll';sc.innerHTML='<div class="hms-paper"><div class="hms-paint"></div></div>';
+  ov.insertBefore(sc,card);sc.appendChild(card);sc.insertAdjacentHTML('beforeend','<div class="hms-roller t"></div><div class="hms-roller b"></div>');
+  hmsCols(card);hmsArt(id,HMS_ART[id]);
+  new MutationObserver(()=>{if(!ov.hidden&&!ov.classList.contains('hms-open')&&!ov.classList.contains('hms-closing'))hmsOpen(ov);}).observe(ov,{attributes:true,attributeFilter:['hidden']});
+  if(!ov.hidden)hmsOpen(ov);}
+function hmsCols(card){const a=document.createElement('div'),b=document.createElement('div');a.className='hms-a';b.className='hms-b';
+  [...card.children].forEach(el=>{if(el.classList.contains('hms-a')||el.classList.contains('hms-b'))return;(el.matches(HMS_A)?a:b).appendChild(el);});card.append(a,b);}
+function hmsArt(id,src){const ov=document.getElementById(id);const p=ov&&ov.querySelector('.hms-paint');if(p&&src)p.style.setProperty('--paint','url('+src+')');}
+function hmsOpen(ov){clearTimeout(ov._hmsT);ov.classList.remove('hms-open','hms-closing');void ov.offsetWidth;ov.classList.add('hms-open');}
+function hmsClose(ov){if(ov.hidden||ov.classList.contains('hms-closing'))return;ov.classList.remove('hms-open');ov.classList.add('hms-closing');
+  ov._hmsT=setTimeout(()=>{ov.hidden=true;ov.classList.remove('hms-closing');},700);}
+{const _sh=hmShow;hmShow=function(id,on){const e=document.getElementById(id);
+  if(e&&e.classList.contains('hms')){if(on){clearTimeout(e._hmsT);const was=e.hidden||e.classList.contains('hms-closing');e.classList.remove('hms-closing');e.hidden=false;if(was||!e.classList.contains('hms-open'))hmsOpen(e);}else hmsClose(e);return;}
+  return _sh.apply(this,arguments);};}
+Object.keys(HMS_ART).forEach(hmsSetup);
+/* searching inside War Games shows the mode's painting */
+{const _q=hmQuickJoin;hmQuickJoin=function(){hmsArt('hmSearch',WG_ON?(WG_ART[WG_MODE]||HMS_ART.hmWarMode):HMS_ART.hmSearch);return _q.apply(this,arguments);};}
+
+/* ══ 13.20: War Games page = cards like the Play page; each card opens its scroll ══ */
+const WG_ART={clash:'menu/wg_clash.webp',scholars:'menu/wg_scholars.webp'};
+const WG_CARDS=[
+ {id:'clash',name:'Clash of Dragons',desc:'Every Synergy wakes a dragon.',
+  rules:['Every Synergy wakes a dragon.','Each dragon burns and stuns soldiers, then strikes the first barricade standing.','At 5:00 the Barracks holds only A, 10, J, Q, K.']},
+ {id:'scholars',name:'Scholars',desc:"You can see your opponent's total in each slot. But at what cost?",
+  rules:["Your slots no longer show the total, only the slot's suit.","Your opponent's slots show the total instead of cards.",'At 5:00 the Barracks holds only A, 10, J, Q, K.']},
+ {id:'soon',name:'Coming Soon',desc:'A new War Game is on its way.',soon:true}];
+const WG_CSS2=`
+#screen-wargames{position:relative}
+#screen-wargames .wgc-top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;max-width:752px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0}
+#screen-wargames .wgc-top button{background:none;border:0;font:600 15px system-ui,sans-serif;color:#6b5a43;cursor:pointer;padding:6px 0}
+#screen-wargames .wgc-top .help{width:30px;height:30px;border-radius:50%;background:rgba(42,32,23,.1);font:700 15px 'Cinzel',Georgia,serif;padding:0}
+#screen-wargames .bc-wg-clash{--art:url(menu/wg_clash.webp)}
+#screen-wargames .bc-wg-scholars{--art:url(menu/wg_scholars.webp)}
+#screen-wargames .bc-wg-soon{--art:url(menu/wg_soon.webp);cursor:default}
+#screen-wargames .bc-wg-soon::before{filter:grayscale(1) brightness(.65)}
+#screen-wargames .bc-wg-soon .bc-name,#screen-wargames .bc-wg-soon .bc-desc{opacity:.6}
+#screen-wargames .battle-card::before{background-size:cover!important;background-position:62% 30%!important;height:118px;bottom:auto}
+#screen-wargames .wgc-foot{text-align:center;font-style:italic;color:#6b5a43;margin:18px 0 0;font-size:15px}
+@media (max-height:500px){#screen-wargames .menu-hero{padding-top:34px!important;padding-bottom:20px!important}#screen-wargames .wgc-top{padding-top:6px}}`;
+wgSetup=function(){const R=wgRoot();if(!R)return false;const box=R.querySelector('.screens');if(!box)return false;
+  let sec=R.getElementById('screen-wargames');
+  if(!sec){sec=document.createElement('section');sec.className='screen';sec.id='screen-wargames';box.appendChild(sec);const st=document.createElement('style');st.textContent=WG_CSS;R.appendChild(st);}
+  if(!R.getElementById('wgCss2')){const st=document.createElement('style');st.id='wgCss2';st.textContent=WG_CSS2;R.appendChild(st);}
+  if(!sec.querySelector('.wgc-top'))sec.innerHTML='<div class="wgc-top"><button type="button" onclick="hmWarBack()">‹ Battle</button><button type="button" class="help" title="What are War Games?" onclick="hmWarIntro(true)">?</button></div>'
+    +'<div class="menu-hero"><div class="inner hero-head"><h1 class="syn-title">War Games</h1><div class="syn-sub">New battlefields, each with its own rules of war.</div></div></div>'
+    +'<div class="menu-body"><div class="inner"><div class="battle-grid">'
+    +WG_CARDS.map(m=>m.soon?'<button class="battle-card bc-wg-soon" type="button" aria-disabled="true"><span class="bc-lock">🔒 Locked</span><span class="bc-name">'+m.name+'</span><span class="bc-desc">'+m.desc+'</span></button>'
+      :'<button class="battle-card bc-wg-'+m.id+'" type="button" onclick="hmWarPlay(\''+m.id+'\')"><span class="bc-name">'+m.name+'</span><span class="bc-desc">'+m.desc+'</span></button>').join('')
+    +'</div><p class="wgc-foot">War Games don\'t count toward missions or your ranked record.</p></div></div>';
+  return true;};
+wgRender=function(){wgSetup();};
+hmWarIntro=function(on){hmShow('hmWarIntro',!!on);if(!on){try{localStorage.setItem('hm_wg_intro','1');}catch(e){}}};
+hmWarPick=function(id){if(WG_ART[id])WG_MODE=id;};
+/* a mode's scroll: title, rules, Host, Join by Code, PLAY (red brush), Cancel */
+hmWarPlay=function(id){if(id&&WG_ART[id])WG_MODE=id;const m=WG_CARDS.find(x=>x.id===WG_MODE)||WG_CARDS[0];
+  const card=document.querySelector('#hmWarMode .hm-card');
+  card.innerHTML='<div class="hms-a"><h2 class="hm-h" id="hmWarModeH">'+m.name+'</h2><div class="wgp-rules"><div class="wgp-lbl">RULES</div><ul>'+m.rules.map(r=>'<li>'+r+'</li>').join('')+'</ul></div></div>'
+    +'<div class="hms-b"><div class="wgp-row"><button class="hm-diff" type="button" onclick="hmWarHost()"><span class="dn">Host</span></button><button class="hm-diff" type="button" onclick="hmWarJoin()"><span class="dn">Join by Code</span></button></div>'
+    +'<button class="wgp-play" type="button" onclick="hmWarFind()">PLAY</button><p class="wgp-note">Get matched online. If nobody is found, the computer steps in.</p>'
+    +'<div class="hm-row"><button class="hm-btn hm-ghost" type="button" onclick="hmShow(\'hmWarMode\',false)">Cancel</button></div></div>';
+  hmsArt('hmWarMode',WG_ART[WG_MODE]);hmShow('hmWarMode',true);};
+setTimeout(()=>{try{wgSetup();}catch(e){}},0);
 </script>
 </body>
 </html>
