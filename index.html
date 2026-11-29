@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.16</title>
+<title>Heaven's Mandate · Build 13.17</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.16</div>
+    <div class="sub">Build #13.17</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -6121,7 +6121,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.16 · Prototype</span>
+            <span class="settings-row-value">#13.17 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -6979,6 +6979,12 @@ function netTry(peer,id){return new Promise(res=>{let done=false;const fin=v=>{i
   c.on('open',()=>c.send({t:'hello',n:HM.name,a:AVS.me,tl:ttCur()}));
   c.on('data',m=>{if(!m)return;if(m.t==='welcome'){clearTimeout(t);if(done){try{c.send({t:'bye'});c.close();}catch(e){}return;}res._c=c;fin({c,n:m.n,pub:m.pub,a:m.a,tl:m.tl});}else if(m.t==='full'){clearTimeout(t);try{c.close();}catch(e){}fin('full');}});
   c.on('error',()=>{clearTimeout(t);fin('none');});});}
+/* 13.17: knock on many doors at once; the first "welcome" wins, any later one gets a polite bye */
+function netKnockAll(p,ids,ok){return new Promise(res=>{let won=null,shut=false,left=ids.length;if(!left)return res(null);
+  const end=v=>{if(shut)return;shut=true;res(v);};setTimeout(()=>end(null),5000);
+  ids.forEach(id=>netTry(p,id).catch(()=>'none').then(r=>{
+    if(r&&r.c){if(!shut&&!won&&ok()){won=r;end(r);}else{try{r.c.send({t:'bye'});r.c.close();}catch(e){}}}
+    if(--left===0)end(won);}));});}
 async function netGuestPeer(){await netLib();if(NET.peer)return NET.peer;const p=await netPeer(null);p._ok=true;NET.peer=p;return p;}
 function hmEnterAsGuest(){NET.role='guest';NET.meReady=NET.themReady=false;hmShow('hmPlay',false);hmShow('hmRoom',true);hmRoomUI();hmNetStat('Connected! Press Start when you\'re ready.','ok');snd('card_shuffle');}
 function hmOpenJoinCode(){$('hmCodeIn').value='';$('hmJoinErr').textContent='';hmShow('hmJoin',true);setTimeout(()=>$('hmCodeIn').focus(),50);}
@@ -7001,24 +7007,23 @@ async function hmQuickJoin(){hmShow('hmPvp',false);hmShow('hmSearch',true);$('hm
   if(NET.search)hmQEnd(NET.search);const run={stop:false,state:'idle',hp:null,slot:-1,lockC:null};NET.search=run;const t0=performance.now();
   const live=()=>!run.stop&&NET.search===run;
   try{netDrop();let p=await netGuestPeer();
-    await hmQClaim(run);
+    await hmQClaim(run);run.tq=performance.now();
     while(live()&&run.state!=='done'&&performance.now()-t0<90000){
       if(p.destroyed){if(NET.peer===p)NET.peer=null;p=await netGuestPeer();}else if(p.disconnected){try{p.reconnect();}catch(e){}}
       // 1. any hosted public room (War Council → Public): knock on all at once, first "yes" wins
-      if(run.state==='idle'){let won=null;
-        for(let n=0;n<NET_PUB_SLOTS&&!won;n++){if(!live()||run.state!=='idle')break;const r=await netTry(p,NET_PREFIX+'pub-'+n).catch(()=>'none');if(r&&r.c){if(!live()||run.state!=='idle'){try{r.c.send({t:'bye'});r.c.close();}catch(e){}}else won=r;}}
+      if(run.state==='idle'){const won=await netKnockAll(p,[...Array(NET_PUB_SLOTS).keys()].map(n=>NET_PREFIX+'pub-'+n),()=>live()&&run.state==='idle');
         if(won){run.state='done';hmQEnd(run);NET.oppName=won.n||'Host';AVS.opp=avOk(won.a);NET.oppTitle=ttOk(won.tl);NET.pub=true;netWire(won.c);hmShow('hmSearch',false);NET.search=null;hmEnterAsGuest();return;}}
       // 2. another Skirmish player waiting in a lower queue slot, one at a time
       // 13.10.3: knock on every lower queue slot at once; the first "welcome" wins and is taken straight away
       const lim=run.slot<0?NET_Q_SLOTS:run.slot;
       if(lim>0&&live()&&run.state==='idle'){run.state='knock';
-        let r=null;for(let n=0;n<lim&&!r;n++){if(!live()||run.state!=='knock')break;const x=await netTry(p,NET_PREFIX+'q-'+n).catch(()=>'none');if(x&&x.c)r=x;}
+        const r=await netKnockAll(p,[...Array(lim).keys()].map(n=>NET_PREFIX+'q-'+n),()=>live()&&run.state==='knock');
         if(r&&r.c&&(!live()||run.state!=='knock')){try{r.c.send({t:'bye'});r.c.close();}catch(e){}if(!live())return;}
         else if(r&&r.c){
           try{r.c.send({t:'take'});}catch(e){}run.state='done';hmQEnd(run);NET.oppName=r.n||'Player 2';AVS.opp=avOk(r.a);NET.oppTitle=ttOk(r.tl);NET.pub=true;netWire(r.c);hmShow('hmSearch',false);NET.search=null;hmQuickMatched('guest');return;}
         if(run.state==='knock')run.state='idle';}
       if(!live()||run.state==='done')return;
-      if(run.state==='idle'&&performance.now()-t0>=BOT_WAIT){hmQEnd(run);run.state='done';NET.search=null;try{netDrop();}catch(e){}hmBotFound();return;}
+      if(run.state==='idle'&&performance.now()-(run.tq||t0)>=BOT_WAIT){hmQEnd(run);run.state='done';NET.search=null;try{netDrop();}catch(e){}hmBotFound();return;}
       $('hmSearchTxt').textContent='Searching for opponent… '+Math.floor((performance.now()-t0)/1000)+'s';
       await new Promise(r=>setTimeout(r,400+Math.random()*700));}
     if(live()&&run.state!=='done'){hmQEnd(run);$('hmSearching').hidden=true;$('hmSearchNone').hidden=false;$('hmNoneTxt').innerHTML='No one else is looking for a battle right now.<br>Keep searching, or host a public room?';}}
@@ -7426,7 +7431,7 @@ window.addEventListener('pagehide',()=>{if(NET.conn&&NET.conn.open){try{NET.conn
 /* ── start / leave ── */
 function netStartMatch(){
   const host=NET.role==='host';NET.meReady=NET.themReady=false;NET.ended=false;NET.vready=false;NET.out.length=0;NET.n=0;NET.vp=null;NET.slotSig=null;NET.lastLog=null;NET.lastRx=performance.now();
-  hmShow('hmRoom',false);HM.mode=NET.pub?(window.WG_ON?'wargames':'skirmish'):'custom';HM.opp=NET.oppName||'Opponent';
+  hmShow('hmRoom',false);HM.mode=window.WG_ON?'wargames':(NET.pub?'skirmish':'custom');HM.opp=NET.oppName||'Opponent';
   hmTip();$('hmLoadMeAv').src='av/'+AVS.me+'.webp';$('hmLoadOppAv').src='av/'+(AVS.opp||'foot_soldier')+'.webp';$('hmLoadCpu').textContent=HM.opp;
   const L=$('hmLoad');L.classList.remove('out');L.hidden=false;const bar=$('hmLoadBar');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
   bar.style.transition='width 2.6s cubic-bezier(.3,.1,.2,1)';bar.style.width='100%';
@@ -8502,6 +8507,7 @@ setInterval(()=>{if(HM.bot&&S&&S.running&&!S.paused)botTaunt(1/150,0);},1000);
 {const _ns=netStartMatch;netStartMatch=function(){HM.bot=null;return _ns.apply(this,arguments);};}
 {const _qj=hmQuickJoin;hmQuickJoin=function(){HM.bot=null;const r=_qj.apply(this,arguments);const run=NET.search;
   const tick=()=>{if(!run||NET.search!==run||run.stop||run.state==='done')return;if(run.state==='busy'){setTimeout(tick,1000);return;}
+    if(!run.tq||performance.now()-run.tq<BOT_WAIT){setTimeout(tick,run.tq?Math.max(200,BOT_WAIT-(performance.now()-run.tq)):500);return;}
     hmQEnd(run);run.state='done';NET.search=null;try{netDrop();}catch(e){}hmBotFound();};
   setTimeout(tick,BOT_WAIT);return r;};}
 {const _tm=hmToMenu;hmToMenu=function(){const r=_tm.apply(this,arguments);setTimeout(()=>{if(!HM.inGame)HM.bot=null;},900);return r;};}
@@ -8894,6 +8900,29 @@ function hmWarPick(id){WG.sel=id;wgRender();}
 function hmWarBack(){showScreen('menu',null);hmOpenBattle();}
 function hmWarPlay(){WG_ON=true;hmQuickJoin();}
 setTimeout(wgSetup,0);
+</script>
+<div class="hm-ov hm-modal-bg" id="hmWarMode" hidden onclick="if(event.target===this)hmShow('hmWarMode',false)">
+  <div class="hm-card" role="dialog" aria-modal="true" aria-labelledby="hmWarModeH">
+    <h2 class="hm-h" id="hmWarModeH">Clash of Dragons</h2><p class="hm-sub">Online · choose how you want to fight.</p>
+    <div class="hm-choice hm-wc">
+      <button class="hm-diff" type="button" onclick="hmWarFind()"><span class="dn">Find</span></button><p class="hm-chsub">Get matched with a player online. If nobody is found, the computer steps in.</p>
+      <button class="hm-diff" type="button" onclick="hmWarHost()"><span class="dn">Host</span></button><p class="hm-chsub">Create a room. Share the room code, or make it public.</p>
+    </div>
+    <p class="hm-chsub" style="margin-top:2px"><a href="#" class="hm-wglink" onclick="event.preventDefault();hmWarJoin()">Join with code</a></p>
+    <div class="hm-row"><button class="hm-btn hm-ghost" type="button" onclick="hmShow('hmWarMode',false)">Cancel</button></div>
+  </div>
+</div>
+<style>.hm-wglink{color:#9b3324;font-weight:700;text-decoration:underline;text-underline-offset:3px}</style>
+<script>
+/* 13.17: War Games Play → Find / Host / Join with code (all in the Clash of Dragons pool) */
+function wgPool(){WG_ON=true;NET_PREFIX='hm101-wgcod-';}
+hmWarPlay=function(){hmShow('hmWarMode',true);};
+function hmWarFind(){hmShow('hmWarMode',false);wgPool();hmQuickJoin();}
+function hmWarHost(){hmShow('hmWarMode',false);wgPool();hmHostRoom(false);}
+function hmWarJoin(){hmShow('hmWarMode',false);wgPool();hmOpenJoinCode();}
+{const _cj=hmCancelJoin;hmCancelJoin=function(){if(WG_ON){hmShow('hmJoin',false);hmShow('hmWarMode',true);return;}return _cj.apply(this,arguments);};}
+{const _ru=hmRoomUI;hmRoomUI=function(){const r=_ru.apply(this,arguments);try{if(WG_ON){$('hmRoomH').textContent='Clash of Dragons';
+  $('hmPrivTxt').textContent=NET.pub?'Public — anyone pressing Find in Clash of Dragons can join':'Private — only players with the code can join';}}catch(e){}return r;};}
 </script>
 </body>
 </html>
