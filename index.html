@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.26</title>
+<title>Heaven's Mandate · Build 13.27</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.26</div>
+    <div class="sub">Build #13.27</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -6136,7 +6136,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.26 · Prototype</span>
+            <span class="settings-row-value">#13.27 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -9539,5 +9539,325 @@ function hlzShow(side){const br=$('bridge');if(!br||!S.running)return;
     if(syn)HLZ[side]=false;else if(!HLZ[side]){HLZ[side]=true;hlzShow(side);}}}catch(e){}
   return _l.apply(this,arguments);};}
 </script>
+<script>
+/* ═══ 13.27 Leaderboard + Friends — SAMPLE DATA preview ═══
+   Every screen reads from SXAPI (the "pretend server"). When the real server exists, only SXAPI changes.
+   Free / guest: can look at the leaderboard but not appear; no friends list. There are no accounts yet, so the
+   preview switch (Full game / Guest) lets testers see both. Hidden automatically where the Leaderboard tab is hidden (itch). */
+(function(){
+const SXCSS=`
+.sx *{box-sizing:border-box}.sx[hidden],.sx [hidden]{display:none!important}
+.sx{--sp:#f4e8d2;--sl:#cdb68c;--si:#2f2115;--si2:#6a5236;--sr:#9b3324;--sg:#b8892d;--son:#3f9a5a;--sbat:#c9821d;--soff:#9a8a74;color:var(--si);font-family:'Crimson Pro',Georgia,serif}
+.sx-wrap{max-width:1000px;margin:0 auto;padding:14px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.sx-prev{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;font-size:15px;color:var(--si2)}
+.sx-tag{font:700 15px system-ui,sans-serif;letter-spacing:.1em;color:#fff;background:#9b3324;padding:2px 9px;border-radius:4px}
+.sx-seg{display:inline-flex;border:1px solid var(--sl);border-radius:8px;overflow:hidden;background:var(--sp)}
+.sx-seg button{all:unset;cursor:pointer;padding:5px 13px;font:700 15px 'Cinzel',serif;letter-spacing:.04em;color:var(--si2)}
+.sx-seg button.on{background:#3a2a1a;color:#f4e8d2}
+.sx-tabs{display:flex;justify-content:center;gap:4px;border-bottom:1px solid var(--sl);flex-wrap:wrap}
+.sx-tabs button{all:unset;cursor:pointer;font:700 17px 'Cinzel',serif;letter-spacing:.08em;color:var(--si2);padding:9px 20px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sx-tabs button.on{color:var(--sr);border-color:var(--sr)}
+.sx-ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.sx-pills{display:flex;flex-wrap:wrap;gap:6px}
+.sx-pills button{all:unset;cursor:pointer;font:600 16px 'Crimson Pro',serif;color:var(--si2);padding:5px 14px;border:1px solid var(--sl);border-radius:999px;background:var(--sp)}
+.sx-pills button.on{background:var(--sr);border-color:var(--sr);color:#fff6e6}
+.sx-pills .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--sr);color:#fff;font:700 15px system-ui;margin-left:6px;padding:0 5px;line-height:1}
+.sx-pills button.on .n{background:#fff6e6;color:var(--sr)}
+.sx-info{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:16px;color:var(--si2)}
+.sx-info i{font-style:italic}.sx-info b{font:700 15px 'Cinzel',serif;letter-spacing:.04em;color:var(--sr)}
+.sx-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;margin-top:14px}
+.sx-pd{background:var(--sp);border:1px solid var(--sl);border-radius:10px;padding:14px 8px 12px;text-align:center;cursor:pointer;min-width:0;position:relative}
+.sx-pd.r1{border-color:var(--sg);box-shadow:0 0 0 2px rgba(184,137,45,.35) inset;padding-top:18px}
+.sx-md{position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 15px 'Cinzel',serif;color:#fff;line-height:1}
+.sx-g1{background:#b8892d}.sx-g2{background:#8b8f96}.sx-g3{background:#a2643a}
+.sx-av{border-radius:50%;background:#f7efdf center/cover no-repeat;border:2px solid var(--sl);flex:none;position:relative}
+.sx-pd .sx-av{width:60px;height:60px;margin:4px auto}.sx-pd.r1 .sx-av{width:76px;height:76px;border-color:var(--sg)}
+.sx-pd.r2 .sx-av{border-color:#8b8f96}.sx-pd.r3 .sx-av{border-color:#a2643a}
+.sx-nm{font:700 17px 'Crimson Pro',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-val{font:700 18px 'Cinzel',serif;color:var(--sr)}
+.sx-tt{font:600 15px 'Cinzel',serif;letter-spacing:.06em;color:var(--si2);text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-tt.t1{color:#a2643a}.sx-tt.t2{color:#737a84}
+.sx-tt.t3{font:700 17px 'Noto Serif TC','Songti TC','PMingLiU',serif;letter-spacing:.2em;color:#b07d1e;text-shadow:0 0 6px rgba(232,195,90,.75)}
+.sx-list{border:1px solid var(--sl);border-radius:10px;overflow:hidden;background:var(--sp)}
+.sx-scroll{max-height:420px;overflow-y:auto}
+.sx-row{display:grid;grid-template-columns:52px 44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 14px;border-top:1px solid #e0cfae;cursor:pointer}
+.sx-row:first-child{border-top:0}.sx-row:hover{background:#efe0c4}
+.sx-rk{font:700 16px 'Cinzel',serif;color:var(--si2);text-align:right}.sx-row.top .sx-rk{color:var(--sr)}
+.sx-row .sx-av{width:42px;height:42px}
+.sx-who{min-width:0}
+.sx-rv{font:700 16px 'Cinzel',serif;text-align:right;white-space:nowrap}.sx-rv small{display:block;font:400 15px 'Crimson Pro',serif;color:var(--si2)}
+.sx-row.me{background:#f1d9b8;border-top:2px solid var(--sr)}
+.sx-you{color:var(--sr);font-weight:700}
+.sx-sep{padding:3px 14px;font:700 15px 'Cinzel',serif;letter-spacing:.08em;color:var(--si2);background:#ead9b9}
+.sx-join{padding:12px 14px;text-align:center;background:#f1d9b8;border-top:2px solid var(--sr);font-size:16px}.sx-join b{color:var(--sr)}
+.sx-rw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sx-rwb{background:var(--sp);border:1px dashed var(--sl);border-radius:10px;padding:10px 12px;min-width:0;display:flex;gap:10px;align-items:center}
+.sx-rwb .sx-av{width:54px;height:54px;cursor:zoom-in;border-color:var(--sg);transition:transform .15s}.sx-rwb .sx-av:hover{transform:scale(1.08)}
+.sx-k{font:700 15px 'Cinzel',serif;letter-spacing:.04em;color:var(--sr)}
+.sx-cn{font:700 22px 'Noto Serif TC','Songti TC',serif;color:#b07d1e;letter-spacing:.15em;text-shadow:0 0 6px rgba(232,195,90,.7);line-height:1.2}
+.sx-rt{font:700 17px 'Cinzel',serif}.sx-rt.t1{color:#a2643a}.sx-rt.t2{color:#737a84}
+.sx-empty{padding:26px 14px;text-align:center;color:var(--si2);font-style:italic;font-size:16px}
+.sx-soon{padding:40px 10px;text-align:center}.sx-soon h2{font:700 24px 'Cinzel',serif;letter-spacing:.2em;color:var(--sr);margin:10px 0 6px}.sx-soon p{margin:0 auto 12px;max-width:44ch;color:var(--si2);font-size:16px}
+.sx-foot{font-size:15px;color:var(--si2);font-style:italic;text-align:center}
+.sx-btn{all:unset;cursor:pointer;font:700 15px 'Cinzel',serif;letter-spacing:.04em;padding:6px 13px;border-radius:6px;background:#3a2a1a;color:#f4e8d2;white-space:nowrap;line-height:1.2}
+.sx-btn.red{background:var(--sr)}.sx-btn.ghost{background:transparent;color:var(--si2);border:1px solid var(--sl)}
+.sx-btn[disabled]{opacity:.55;cursor:default}
+/* friends */
+.sx-ftop{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.sx-count{font:700 16px 'Cinzel',serif}.sx-count span{color:var(--si2);font-weight:400}
+.sx-code{display:inline-flex;align-items:center;gap:8px;background:var(--sp);border:1px dashed var(--sl);border-radius:8px;padding:4px 10px;font-size:16px}
+.sx-code b{font:700 16px ui-monospace,Menlo,monospace;letter-spacing:.06em;user-select:all}
+.sx-grp{padding:4px 14px;font:700 15px 'Cinzel',serif;letter-spacing:.06em;color:var(--si2);background:#ead9b9}
+.sx-fr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 14px;border-top:1px solid #e0cfae}
+.sx-grp+.sx-fr{border-top:0}
+.sx-fr .sx-av{width:44px;height:44px;cursor:pointer}
+.sx-sd{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:2px solid var(--sp)}
+.sx-s-on{background:var(--son)}.sx-s-bat{background:var(--sbat)}.sx-s-off{background:var(--soff)}
+.sx-st{font-size:15px;color:var(--si2)}.sx-st.on{color:var(--son)}.sx-st.bat{color:var(--sbat)}
+.sx-acts{display:flex;gap:6px;align-items:center;position:relative}
+.sx-more{all:unset;cursor:pointer;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--si2);font:700 18px system-ui}
+.sx-more:hover{background:#e6d4b2}
+.sx-menu{position:absolute;right:0;top:36px;background:#fffaf0;border:1px solid var(--sl);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:5;min-width:160px;overflow:hidden}
+.sx-menu button{all:unset;display:block;width:100%;box-sizing:border-box;padding:8px 12px;cursor:pointer;font:600 16px 'Crimson Pro',serif}
+.sx-menu button:hover{background:#f1e3c8}.sx-menu .bad{color:var(--sr)}
+.sx-res{font:700 15px 'Cinzel',serif;padding:0 6px;border-radius:4px;color:#fff}.sx-res.w{background:var(--son)}.sx-res.l{background:#a14a3a}
+/* header icon + panel */
+.sx-ficon{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;color:var(--fg-dim,#6a5236);margin-left:6px;flex:none}
+.sx-ficon:hover,.sx-ficon.on{background:rgba(155,51,36,.12)}
+.sx-bd{position:absolute;top:-2px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#9b3324;color:#fff;font:700 15px system-ui;display:grid;place-items:center;padding:0 5px;line-height:1}
+.sx-panel{position:fixed;right:0;bottom:0;width:min(340px,92vw);background:#f4e8d2;border-left:1px solid #cdb68c;box-shadow:-10px 0 30px rgba(0,0,0,.25);z-index:120;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .28s ease}
+.sx-panel.open{transform:none}
+.sx-ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #cdb68c}
+.sx-ph b{font:700 17px 'Cinzel',serif;letter-spacing:.08em}
+.sx-pb{overflow-y:auto;flex:1}
+.sx-panel .sx-fr{grid-template-columns:42px minmax(0,1fr) auto;padding:7px 12px}.sx-panel .sx-av{width:40px;height:40px}
+.sx-pf{padding:10px 12px;border-top:1px solid #cdb68c;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sx-reqbar{margin:10px 12px;padding:8px 10px;border-radius:8px;background:#f1d9b8;border:1px solid #e2bd8f;font-size:16px;cursor:pointer}.sx-reqbar b{color:#9b3324}
+/* pop-ups + toasts */
+.sx-ov{position:fixed;inset:0;background:rgba(27,21,16,.66);display:grid;place-items:center;padding:16px;z-index:200;overflow-y:auto}
+.sx-pop{width:min(460px,100%);background:#f4e8d2;border:1px solid #cdb68c;border-radius:12px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.sx-pop h3{margin:0;font:700 20px 'Cinzel',serif;letter-spacing:.1em;text-align:center}
+.sx-pop input{width:100%;font:600 17px 'Crimson Pro',serif;padding:8px 12px;border:1px solid #cdb68c;border-radius:8px;background:#fffaf0;color:#2f2115}
+.sx-hint{font-size:16px;color:#6a5236;text-align:center}
+.sx-res-list{display:flex;flex-direction:column;gap:8px}
+.sx-rr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center}.sx-rr .sx-av{width:38px;height:38px}
+.sx-pfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.sx-ctop{display:flex;gap:14px;align-items:center}.sx-ctop .sx-av{width:72px;height:72px}
+.sx-mean{font-size:15px;color:#6a5236}.sx-mean b{color:#b07d1e}
+.sx-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #cdb68c;border-radius:8px;overflow:hidden}
+.sx-stats div{padding:7px 6px;text-align:center;border-left:1px solid #cdb68c}.sx-stats div:first-child{border-left:0}
+.sx-stats b{display:block;font:700 18px 'Cinzel',serif}.sx-stats span{font-size:15px;color:#6a5236}
+.sx-big{width:min(360px,100%);background:#f4e8d2;border:1px solid #b8892d;border-radius:14px;padding:20px;box-shadow:0 0 0 3px rgba(184,137,45,.2) inset,0 14px 44px rgba(0,0,0,.6);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sx-big .sx-bimg{width:min(230px,70vw,46vh);aspect-ratio:1;border-radius:50%;background:center/cover no-repeat;animation:sxIn .35s ease-out}
+@keyframes sxIn{from{transform:scale(.8);opacity:0}}
+.sx-big .sx-k{text-transform:uppercase;margin-top:4px}.sx-big .sx-cn{font-size:34px}.sx-big .sx-rt{font-size:19px}
+@media (max-height:520px){.sx-big{width:min(560px,100%);display:grid;grid-template-columns:auto 1fr;column-gap:20px;text-align:left;align-items:center;justify-items:start}.sx-big .sx-bimg{grid-row:1/7;width:min(190px,58vh)}}
+.sx-toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:300;width:min(440px,92vw);pointer-events:none}
+.sx-toast{pointer-events:auto;background:#3a2a1a;color:#f4e8d2;border-radius:10px;padding:9px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;animation:sxT .25s ease-out;font:16px 'Crimson Pro',serif}
+.sx-toast .sx-av{width:34px;height:34px}.sx-toast .tx{flex:1;min-width:0}.sx-toast .tx b{color:#e8c35a}
+.sx-toast .sx-btn.ghost{color:#f4e8d2;border-color:#6a5236}
+@keyframes sxT{from{transform:translateY(12px);opacity:0}}
+@media (max-width:640px){.sx-wrap{padding:12px 12px 30px}.sx-tabs button{padding:8px 10px;font-size:15px}.sx-pod{gap:6px}.sx-pd .sx-av{width:44px;height:44px}.sx-pd.r1 .sx-av{width:54px;height:54px}
+  .sx-row{grid-template-columns:40px 36px minmax(0,1fr) auto;gap:8px;padding:6px 10px}.sx-row .sx-av{width:34px;height:34px}}
+/* the menu clears every border (ink-wash look), so outlines here are soft shadows */
+.sx-av{box-shadow:0 0 0 2px #cdb68c}
+.sx-pd.r1 .sx-av,.sx-rwb .sx-av{box-shadow:0 0 0 2px #b8892d,0 0 10px rgba(232,195,90,.5)}.sx-pd.r2 .sx-av{box-shadow:0 0 0 2px #8b8f96}.sx-pd.r3 .sx-av{box-shadow:0 0 0 2px #a2643a}
+.sx-row,.sx-fr{box-shadow:inset 0 1px 0 #e0cfae}.sx-row:first-child,.sx-grp+.sx-fr,.sx-sep+.sx-row{box-shadow:none}
+.sx-row.me{box-shadow:inset 0 2px 0 #9b3324}
+.sx-pop input{box-shadow:inset 0 0 0 1px #cdb68c}.sx-pop input:focus{outline:2px solid #9b3324}
+.sx-pills button{box-shadow:inset 0 0 0 1px #cdb68c}.sx-pills button.on{box-shadow:none}
+.sx-seg{box-shadow:inset 0 0 0 1px #cdb68c}.sx-btn.ghost{box-shadow:inset 0 0 0 1px #cdb68c}.sx-toast .sx-btn.ghost{box-shadow:inset 0 0 0 1px #8a7050}
+.sx-code{box-shadow:inset 0 0 0 1px #cdb68c}.sx-rwb{box-shadow:inset 0 0 0 1px #e0cfae}
+.sx-stats div+div{box-shadow:inset 1px 0 0 #cdb68c}.sx-stats{box-shadow:inset 0 0 0 1px #cdb68c}
+.sx-list{box-shadow:0 1px 3px rgba(60,40,20,.12)}
+.sx-pd{box-shadow:0 1px 3px rgba(60,40,20,.12)}.sx-pd.r1{box-shadow:0 0 0 2px rgba(184,137,45,.55),0 2px 8px rgba(184,137,45,.25)}
+.sx-sd{box-shadow:0 0 0 2px #f4e8d2}
+.sx-panel{box-shadow:-1px 0 0 #cdb68c,-10px 0 30px rgba(0,0,0,.25)}
+@media (max-width:1000px){.app-header .wordmark span{display:none}.app-header .nav-tab{padding:0 8px}}
+`;
+/* ---------- the pretend server ---------- */
+let seed=4242;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const AVP=['foot_soldier','zhang_fei','dian_wei','ma_chao','cao_cao','guan_yu','lu_bu','liu_bei','zhuge_liang','sun_shangxiang','zhurong','lu_lingqi','guan_yinping','war_qilin','barded_warhorse','white_cloud_tiger','jade_spirit_stag','huanglong','tianming'];
+const LAD={'sk-waves':['Scout','Outrider','Marshal','雷公'],'sk-dps':['Warrior','Champion','Warlord','蚩尤'],'wg-clash':['Dragonkin','Dragonrider','Wyrmlord','龍王'],'wg-sch':['Scribe','Strategist','Chancellor','臥龍'],'wg-fort':['Seeker','Augur','Oracle','財神']};
+const MEAN={'雷公':'Thunder God','蚩尤':'God of War','龍王':'Dragon King','臥龍':'Sleeping Dragon','財神':'God of Wealth'};
+const R1AV={'sk-waves':'lb_leigong','sk-dps':'lb_chiyou','wg-clash':'lb_longwang','wg-sch':'lb_wolong','wg-fort':'lb_caishen'};
+const BNAME={'sk-waves':'Fewest Waves','sk-dps':'Highest DPS','wg-clash':'Clash of Dragons','wg-sch':'Scholars','wg-fort':'Fortune'};
+const GRP=['#101+','#11 – #100','#2 – #10','#1'],MONTHS=['Sep 2026','Oct 2026','Nov 2026'];
+const BOARDS={
+ 'sk-waves':{rule:'Fewest waves sent to win one match.',low:1,int:1,gen:()=>5+Math.pow(rnd(),.45)*15,fmt:v=>Math.round(v)+' waves',me:9},
+ 'sk-dps':{rule:'Highest total DPS across one winning match.',gen:()=>300+rnd()*2600,fmt:v=>Math.round(v).toLocaleString()+' DPS',me:640},
+ 'wg-clash':{rule:'Most dragons sent in one match (win or loss).',int:1,gen:()=>4+Math.pow(rnd(),1.3)*30,fmt:v=>Math.round(v)+' dragons',me:11},
+ 'wg-sch':{rule:'Highest total damage in one winning match.',gen:()=>1500+rnd()*9000,fmt:v=>Math.round(v).toLocaleString()+' damage',me:3120},
+ 'wg-fort':{rule:'Fastest winning match.',low:1,gen:()=>240+rnd()*600,fmt:v=>{v=Math.round(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');},me:612}};
+const N1=['Crimson','Jade','Iron','Azure','Golden','Silent','Wandering','RedCliff','Hulao','Jing','Shu','Wei','Wu','Nanman','Changban','Wolong','Fengchu','Tiger','Phoenix','Lotus','Ink','Mist','Thunder','Willow'];
+const N2=['Spear','Fan','Lancer','Strategist','General','Archer','Blade','Banner','Monk','Scholar','Rider','Hermit','Fox','Dragon','Crane','Tiger','Wolf','Lion','Owl','Sparrow'];
+const TT0=['Peasant','Fodder','Soldier','Apprentice'],MODES=['Skirmish','Clash of Dragons','Scholars','Fortune'];
+const PL=[],used=new Set();
+while(PL.length<160){let n=N1[(rnd()*N1.length)|0]+N2[(rnd()*N2.length)|0];if(rnd()<.45)n+=((rnd()*99)|0);if(used.has(n))continue;used.add(n);
+  let av=AVP[(rnd()*AVP.length)|0],title=TT0[(rnd()*4)|0],tier=-1,src=null;
+  if(rnd()<.6){const bk=Object.keys(LAD)[(rnd()*5)|0],x=rnd();tier=x<.5?0:x<.8?1:x<.94?2:3;title=LAD[bk][tier];src={b:bk,m:MONTHS[(rnd()*3)|0]};if(tier===3&&rnd()<.7)av=R1AV[bk];}
+  PL.push({name:n,av,title,tier,src,w:10+((rnd()*240)|0),l:5+((rnd()*200)|0),code:'HM-'+(1000+((rnd()*8999)|0)).toString(36).toUpperCase()});}
+const DAYS=['Nov 24','Nov 25','Nov 26','Nov 27','Nov 28','Nov 29','Nov 30'];
+const DB={friends:PL.slice(0,12).map((p,i)=>({...p,st:i<3?'on':i<5?'bat':'off',seen:['5m','40m','2h','yesterday','3 days'][i%5],mode:MODES[i%4]})),
+  reqIn:PL.slice(12,14),reqOut:PL.slice(14,15),blocked:[],
+  recent:PL.slice(15,25).map((p,i)=>({...p,res:i%3?'l':'w',mode:MODES[i%4],ago:['12m','35m','1h','2h','3h','5h','yesterday','yesterday','2 days','3 days'][i]}))};
+const SXAPI={
+  me:()=>{let av='foot_soldier',title='Peasant';try{av=AVS.me||av;}catch(e){}try{title=ttName(ttCur());}catch(e){}let nm='You';try{nm=HM.name||nm;}catch(e){}return{name:nm,av,title,tier:-1,w:0,l:0,me:true};},
+  board:(id,period,filter)=>{seed=[...id+period].reduce((a,c)=>a+c.charCodeAt(0)*31,11);const B=BOARDS[id];
+    let rows=PL.map(p=>{const di=(rnd()*7)|0;let v=B.gen();if(period==='month')v=B.low?v*.92:v*1.08;if(B.int)v=Math.round(v);return{...p,v,di,d:DAYS[di]};});
+    rows.sort((a,b)=>(B.low?a.v-b.v:b.v-a.v)||a.di-b.di);
+    if(filter==='friends'){const F=new Set(DB.friends.map(f=>f.name));rows=rows.filter(r=>F.has(r.name));}return rows;},
+  friends:()=>DB.friends,requests:()=>({in:DB.reqIn,out:DB.reqOut}),recent:()=>DB.recent,blocked:()=>DB.blocked,
+  search:q=>PL.filter(p=>q&&p.name.toLowerCase().includes(q.toLowerCase())).slice(0,6),
+  byCode:c=>{c=c.trim().toUpperCase();return PL.find(p=>p.code===c)||(c==='HM-DEMO'?PL[40]:null);},
+  find:n=>PL.find(p=>p.name===n),isFriend:n=>DB.friends.some(f=>f.name===n),isPending:n=>DB.reqOut.some(f=>f.name===n),isBlocked:n=>DB.blocked.some(f=>f.name===n),
+  send:p=>{if(!SXAPI.isFriend(p.name)&&!SXAPI.isPending(p.name))DB.reqOut.push(p);},
+  accept:n=>{const i=DB.reqIn.findIndex(r=>r.name===n);if(i>=0){DB.friends.unshift({...DB.reqIn[i],st:'on',mode:'Skirmish'});DB.reqIn.splice(i,1);}},
+  decline:n=>{DB.reqIn=DB.reqIn.filter(r=>r.name!==n);},cancel:n=>{DB.reqOut=DB.reqOut.filter(r=>r.name!==n);},
+  remove:n=>{DB.friends=DB.friends.filter(f=>f.name!==n);},
+  block:p=>{SXAPI.remove(p.name);DB.reqIn=DB.reqIn.filter(r=>r.name!==p.name);if(!SXAPI.isBlocked(p.name))DB.blocked.push(p);},
+  unblock:n=>{DB.blocked=DB.blocked.filter(b=>b.name!==n);},
+  myCode:()=>{let c=null;try{c=localStorage.getItem('hm_sx_code');}catch(e){}if(!c){c='HM-'+Math.random().toString(36).slice(2,6).toUpperCase();try{localStorage.setItem('hm_sx_code',c);}catch(e){}}return c;}
+};
+window.SXAPI=SXAPI;
+/* ---------- page ---------- */
+const SX={full:true,lb:{tab:'skirmish',sk:'sk-waves',wg:'wg-clash',period:'week',filter:'global'},fr:{sub:'friends'},panel:false};
+try{SX.full=localStorage.getItem('hm_sx_prev')!=='guest';}catch(e){}
+let R=null;
+const q=s=>R.querySelector(s),av=k=>'background-image:url(av/'+k+'.webp)';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ttl=p=>'<div class="sx-tt'+(p.tier>0?' t'+p.tier:'')+'">'+esc(p.title)+'</div>';
+const avH=(p,st,cls)=>'<div class="sx-av'+(cls?' '+cls:'')+'" data-card="'+esc(p.name)+'" style="'+av(p.av)+'">'+(st?'<span class="sx-sd sx-s-'+st+'"></span>':'')+'</div>';
+const stTxt=f=>f.st==='on'?'<span class="sx-st on">● Online</span>':f.st==='bat'?'<span class="sx-st bat">⚔ In Battle · '+f.mode+'</span>':'<span class="sx-st">Offline · last seen '+f.seen+' ago</span>';
+const prevBar=()=>'<div class="sx-prev"><span class="sx-tag">SAMPLE DATA</span><span>Preview — these players aren’t real yet. View as:</span><span class="sx-seg" data-prev="1"><button data-v="full"'+(SX.full?' class="on"':'')+'>Full game</button><button data-v="guest"'+(!SX.full?' class="on"':'')+'>Guest</button></span></div>';
+const lockSvg='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b8892d" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#b8892d"/></svg>';
+function lbDraw(){const el=q('#sxLb');if(!el)return;const S=SX.lb;let h=prevBar();
+  h+='<div class="sx-tabs" data-lbt="1">'+[['skirmish','Skirmish'],['ranked','Ranked'],['wargames','War Games']].map(t=>'<button data-v="'+t[0]+'"'+(S.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>';
+  if(S.tab==='ranked'){el.innerHTML=h+'<div class="sx-soon">'+lockSvg+'<h2>COMING SOON</h2><p>The Ranked leaderboard opens with Ranked battles.</p></div>';return;}
+  const opts=S.tab==='skirmish'?['sk-waves','sk-dps']:['wg-clash','wg-sch','wg-fort'],cur=S.tab==='skirmish'?S.sk:S.wg,B=BOARDS[cur];
+  let rows=SXAPI.board(cur,S.period,S.filter);const me=SXAPI.me();
+  if(SX.full&&S.filter==='friends'){rows=rows.concat([{...me,v:B.me,d:'Nov 29',di:5}]);rows.sort((a,b)=>(B.low?a.v-b.v:b.v-a.v)||a.di-b.di);}
+  const top=rows.slice(0,100);SX.lbRows=top;SX.lbB=cur;
+  h+='<div class="sx-ctrl"><div class="sx-pills" data-board="1">'+opts.map(o=>'<button data-v="'+o+'"'+(o===cur?' class="on"':'')+'>'+BNAME[o]+'</button>').join('')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+
+    '<span class="sx-seg" data-per="1"><button data-v="week"'+(S.period==='week'?' class="on"':'')+'>Weekly</button><button data-v="month"'+(S.period==='month'?' class="on"':'')+'>Monthly</button></span>'+
+    '<span class="sx-seg" data-fil="1"><button data-v="global"'+(S.filter==='global'?' class="on"':'')+'>Global</button><button data-v="friends"'+(S.filter==='friends'?' class="on"':'')+'>Friends</button></span></div></div>';
+  h+='<div class="sx-info"><i>'+B.rule+'</i><b>'+(S.period==='week'?'Resets every Monday':'Resets on the 1st of each month')+'</b><span>'+(S.period==='week'?'Weekly board · bragging rights only':'Monthly board · rewards below')+'</span></div>';
+  if(!top.length)h+='<div class="sx-list"><div class="sx-empty">'+(SX.full?'None of your friends have a record here yet.':'Unlock the full game to add friends.')+'</div></div>';
+  else{h+='<div class="sx-pod">'+[1,0,2].map(i=>{const r=top[i];if(!r)return '<div></div>';return '<div class="sx-pd r'+(i+1)+'" data-i="'+i+'"><div class="sx-md sx-g'+(i+1)+'">'+(i+1)+'</div><div class="sx-av" style="'+av(r.av)+'"></div>'+ttl(r)+'<div class="sx-nm">'+esc(r.name)+(r.me?' <span class="sx-you">(You)</span>':'')+'</div><div class="sx-val">'+B.fmt(r.v)+'</div></div>';}).join('')+'</div>';
+    h+='<div class="sx-list"><div class="sx-scroll">'+top.slice(3).map((r,k)=>{const i=k+3;return (i===10?'<div class="sx-sep">#11 – #100</div>':'')+'<div class="sx-row'+(i<10?' top':'')+(r.me?' me':'')+'" data-i="'+i+'"><div class="sx-rk">#'+(i+1)+'</div><div class="sx-av" style="'+av(r.av)+'"></div><div class="sx-who">'+ttl(r)+'<div class="sx-nm">'+esc(r.name)+(r.me?' <span class="sx-you">(You)</span>':'')+'</div></div><div class="sx-rv">'+B.fmt(r.v)+'<small>'+r.d+'</small></div></div>';}).join('')+'</div>';
+    if(!SX.full)h+='<div class="sx-join"><b>Unlock the full game</b> to put your name on the leaderboard.</div>';
+    else if(S.filter==='global')h+='<div class="sx-row me" data-me="1"><div class="sx-rk">#482</div><div class="sx-av" style="'+av(me.av)+'"></div><div class="sx-who">'+ttl(me)+'<div class="sx-nm">'+esc(me.name)+' <span class="sx-you">(You)</span></div></div><div class="sx-rv">'+B.fmt(B.me)+'<small>Nov 29</small></div></div>';
+    h+='</div>';}
+  if(S.period==='month'){const L=LAD[cur];h+='<div class="sx-info"><b>MONTHLY REWARDS · '+BNAME[cur].toUpperCase()+'</b><span>titles are yours forever</span></div><div class="sx-rw">'+
+    '<div class="sx-rwb"><div class="sx-av" data-big="'+cur+'" title="View" style="'+av(R1AV[cur])+'"></div><div><div class="sx-k">#1 · avatar + title</div><div class="sx-cn">'+L[3]+'</div><div class="sx-st">'+MEAN[L[3]]+'</div></div></div>'+
+    [2,1,0].map(t=>'<div class="sx-rwb"><div><div class="sx-k">'+GRP[t]+' · title</div><div class="sx-rt t'+t+'">'+L[t]+'</div></div></div>').join('')+'</div>';}
+  h+='<div class="sx-foot">Only players with the full game appear on the leaderboard. Matches against the computer count. Ties go to whoever set the record first.</div>';
+  el.innerHTML=h;}
+function frDraw(){const el=q('#pfFriends');if(!el)return;badge();
+  if(!SX.full){el.innerHTML=prevBar()+'<div class="sx-soon">'+lockSvg+'<h2>FRIENDS</h2><p>Unlock the full game to add friends, see when they’re online and invite them to battle.</p></div>';return;}
+  const F=SXAPI.friends(),Rq=SXAPI.requests(),S=SX.fr;
+  let h=prevBar()+'<div class="sx-ftop"><div class="sx-count">Friends '+F.length+' <span>/ 100</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="sx-code">Your friend code <b>'+SXAPI.myCode()+'</b><button class="sx-btn ghost" data-copy="1">Copy</button></span><button class="sx-btn red" data-add="1">+ Add Friend</button></div></div>';
+  h+='<div class="sx-pills" data-sub="1">'+[['friends','Friends'],['req','Requests',Rq.in.length],['recent','Recent Opponents'],['blocked','Blocked']].map(t=>'<button data-v="'+t[0]+'"'+(S.sub===t[0]?' class="on"':'')+'>'+t[1]+(t[2]?'<span class="n">'+t[2]+'</span>':'')+'</button>').join('')+'</div><div class="sx-list">';
+  if(S.sub==='friends'){if(!F.length)h+='<div class="sx-empty">No friends yet. Tap “+ Add Friend” or add someone from Recent Opponents.</div>';
+    [['on','Online'],['bat','In Battle'],['off','Offline']].forEach(([k,lab])=>{const L=F.filter(f=>f.st===k);if(!L.length)return;
+      h+='<div class="sx-grp">'+lab+' — '+L.length+'</div>'+L.map(f=>'<div class="sx-fr">'+avH(f,f.st)+'<div class="sx-who" data-card="'+esc(f.name)+'" style="cursor:pointer">'+ttl(f)+'<div class="sx-nm">'+esc(f.name)+'</div>'+stTxt(f)+'</div><div class="sx-acts">'+(f.st==='on'?'<button class="sx-btn red" data-inv="'+esc(f.name)+'">Invite</button>':f.st==='bat'?'<button class="sx-btn" disabled>In Battle</button>':'')+'<button class="sx-more" data-more="'+esc(f.name)+'">⋯</button></div></div>').join('');});}
+  else if(S.sub==='req'){h+='<div class="sx-grp">Incoming — '+Rq.in.length+'</div>'+(Rq.in.length?Rq.in.map(p=>'<div class="sx-fr">'+avH(p)+'<div class="sx-who">'+ttl(p)+'<div class="sx-nm">'+esc(p.name)+'</div><span class="sx-st">wants to be your friend</span></div><div class="sx-acts"><button class="sx-btn red" data-acc="'+esc(p.name)+'">Accept</button><button class="sx-btn ghost" data-dec="'+esc(p.name)+'">Decline</button></div></div>').join(''):'<div class="sx-empty">No new requests.</div>');
+    h+='<div class="sx-grp">Sent — '+Rq.out.length+'</div>'+(Rq.out.length?Rq.out.map(p=>'<div class="sx-fr">'+avH(p)+'<div class="sx-who">'+ttl(p)+'<div class="sx-nm">'+esc(p.name)+'</div><span class="sx-st">Pending</span></div><div class="sx-acts"><button class="sx-btn ghost" data-can="'+esc(p.name)+'">Cancel</button></div></div>').join(''):'<div class="sx-empty">No requests sent.</div>');}
+  else if(S.sub==='recent'){h+='<div class="sx-grp">Your last 10 opponents</div>'+SXAPI.recent().map(p=>'<div class="sx-fr">'+avH(p)+'<div class="sx-who">'+ttl(p)+'<div class="sx-nm">'+esc(p.name)+'</div><span class="sx-st"><span class="sx-res '+p.res+'">'+(p.res==='w'?'WIN':'LOSS')+'</span> · '+p.mode+' · '+p.ago+' ago</span></div><div class="sx-acts">'+addBtn(p)+'</div></div>').join('');}
+  else{const B=SXAPI.blocked();h+=B.length?B.map(p=>'<div class="sx-fr">'+avH(p)+'<div class="sx-who">'+ttl(p)+'<div class="sx-nm">'+esc(p.name)+'</div><span class="sx-st">Blocked — can’t send you requests or invites</span></div><div class="sx-acts"><button class="sx-btn ghost" data-unb="'+esc(p.name)+'">Unblock</button></div></div>').join(''):'<div class="sx-empty">You haven’t blocked anyone.</div>';}
+  el.innerHTML=h+'</div>';}
+function addBtn(p){return SXAPI.isFriend(p.name)?'<button class="sx-btn" disabled>Friends ✓</button>':SXAPI.isPending(p.name)?'<button class="sx-btn" disabled>Request sent</button>':'<button class="sx-btn red" data-addp="'+esc(p.name)+'">Add</button>';}
+function panelDraw(){const P=q('#sxPanel');if(!P)return;P.classList.toggle('open',SX.panel);const ic=q('#sxFIcon');if(ic)ic.classList.toggle('on',SX.panel);
+  const hd=R.querySelector('.app-header');P.style.top=(hd?Math.round(hd.getBoundingClientRect().bottom):56)+'px';
+  if(!SX.panel){P.innerHTML='';return;}
+  if(!SX.full){P.innerHTML='<div class="sx-ph"><b>FRIENDS</b><button class="sx-more" data-pcl="1">✕</button></div><div class="sx-pb"><div class="sx-soon" style="padding:24px 14px"><p>Unlock the full game to add friends.</p></div></div>';return;}
+  const F=SXAPI.friends(),on=F.filter(f=>f.st!=='off'),Rq=SXAPI.requests().in;
+  P.innerHTML='<div class="sx-ph"><b>FRIENDS</b><span class="sx-st">'+on.length+' online</span><button class="sx-more" data-pcl="1">✕</button></div><div class="sx-pb">'+
+   (Rq.length?'<div class="sx-reqbar" data-reqgo="1"><b>'+Rq.length+' friend request'+(Rq.length>1?'s':'')+'</b> waiting — tap to see</div>':'')+
+   (on.map(f=>'<div class="sx-fr">'+avH(f,f.st)+'<div class="sx-who" data-card="'+esc(f.name)+'" style="cursor:pointer"><div class="sx-nm">'+esc(f.name)+'</div>'+stTxt(f)+'</div><div class="sx-acts">'+(f.st==='on'?'<button class="sx-btn red" data-inv="'+esc(f.name)+'">Invite</button>':'')+'</div></div>').join('')||'<div class="sx-empty">No friends online.</div>')+
+   '</div><div class="sx-pf"><button class="sx-btn ghost" data-full="1">All friends ('+F.length+')</button><button class="sx-btn red" data-add="1">+ Add Friend</button></div>';}
+function badge(){const n=SX.full?SXAPI.requests().in.length:0,b=q('#sxBd');if(b){b.textContent=n;b.hidden=!n;}}
+function redraw(){lbDraw();frDraw();panelDraw();badge();}
+function closeMenus(){R.querySelectorAll('.sx-menu').forEach(m=>m.remove());}
+function pop(html){let ov=q('#sxOv');ov.innerHTML=html;ov.hidden=false;return ov;}
+function shut(){const ov=q('#sxOv');ov.hidden=true;ov.innerHTML='';}
+function toast(p,html,acts,ms){const t=window.document.createElement('div');t.className='sx-toast';t.innerHTML=(p?'<div class="sx-av" style="'+av(p.av)+'"></div>':'')+'<div class="tx">'+html+'</div>'+(acts||'');q('#sxToasts').appendChild(t);if(ms!==0)setTimeout(()=>t.remove(),ms||3800);return t;}
+function sendReq(p){if(SXAPI.isBlocked(p.name)){toast(p,'Unblock '+esc(p.name)+' first.');return;}SXAPI.send(p);toast(p,'Friend request sent to <b>'+esc(p.name)+'</b>.');redraw();
+  setTimeout(()=>{if(SXAPI.isPending(p.name)){SXAPI.cancel(p.name);DB.friends.unshift({...p,st:'on',mode:'Skirmish'});toast(p,'<b>'+esc(p.name)+'</b> accepted your friend request! <i>(sample)</i>');redraw();}},4500);}
+function invite(n){const p=DB.friends.find(f=>f.name===n);toast(p,'Battle invite sent to <b>'+esc(n)+'</b>. <i>(sample — invites need the server)</i>');
+  setTimeout(()=>{Math.random()<.7?toast(p,'<b>'+esc(n)+'</b> would join your War Council room here.'):toast(p,'<b>'+esc(n)+'</b> can’t battle right now.');},3000);}
+function confirmPop(t,sub,ok,f){pop('<div class="sx-pop"><h3>'+t.toUpperCase()+'</h3><div class="sx-hint">'+sub+'</div><div class="sx-pfoot"><button class="sx-btn ghost" data-close="1">Cancel</button><button class="sx-btn red" data-ok="1">'+ok+'</button></div></div>');SX.ok=f;}
+function card(p,extra){if(!p)return;const fr=DB.friends.find(f=>f.name===p.name),wr=p.w+p.l?Math.round(p.w/(p.w+p.l)*100):0;
+  const btns=p.me?'':SX.full?(fr?(fr.st==='on'?'<button class="sx-btn red" data-inv="'+esc(p.name)+'">Invite to Battle</button>':'')+'<button class="sx-btn ghost" data-rm="'+esc(p.name)+'">Remove</button><button class="sx-btn ghost" data-bl="'+esc(p.name)+'">Block</button>':addBtn(p)):'';
+  pop('<div class="sx-pop"><div class="sx-ctop">'+avH(p,fr&&fr.st)+'<div style="min-width:0">'+ttl(p)+'<div class="sx-nm" style="font-size:22px">'+esc(p.name)+'</div>'+
+   (p.src?'<div class="sx-mean">'+(MEAN[p.title]?'<b>'+p.title+'</b> · '+MEAN[p.title]+' · ':'')+'Monthly '+GRP[p.tier]+' · '+BNAME[p.src.b]+' · '+p.src.m+'</div>':'')+(fr?stTxt(fr):'')+'</div></div>'+
+   (extra||'')+(p.me?'':'<div class="sx-stats"><div><b>'+p.w+'</b><span>Wins</span></div><div><b>'+p.l+'</b><span>Losses</span></div><div><b>'+wr+'%</b><span>Win Rate</span></div></div>')+
+   '<div class="sx-pfoot">'+btns+'<button class="sx-btn" data-close="1">Close</button></div></div>');}
+function big(b){const L=LAD[b];pop('<div class="sx-big"><div class="sx-bimg" style="'+av(R1AV[b])+'"></div><div class="sx-k">Monthly #1 reward</div><div class="sx-cn">'+L[3]+'</div><div class="sx-rt">'+MEAN[L[3]]+'</div><div class="sx-hint" style="max-width:30ch">Avatar + title for the #1 player of '+BNAME[b]+' each month. Yours forever.</div><button class="sx-btn" data-close="1">Close</button></div>');}
+function addPop(){pop('<div class="sx-pop"><h3>ADD FRIEND</h3><div class="sx-pills" data-am="1"><button data-v="name" class="on">Search name</button><button data-v="code">Friend code</button></div><input id="sxQ" placeholder="Type a player name…" autocomplete="off"><div class="sx-res-list" id="sxAr"><div class="sx-hint">Try “Jade”, “Tiger” or “Wolong”.</div></div><div class="sx-pfoot"><button class="sx-btn ghost" data-close="1">Close</button></div></div>');
+  SX.am='name';const i=q('#sxQ');i.oninput=addSearch;setTimeout(()=>{try{i.focus();}catch(e){}},50);}
+function addSearch(){const i=q('#sxQ'),ar=q('#sxAr');if(!i)return;const v=i.value.trim();let L;
+  if(SX.am==='name'){if(v.length<2){ar.innerHTML='<div class="sx-hint">Type at least 2 letters.</div>';return;}L=SXAPI.search(v);}
+  else{if(v.length<7){ar.innerHTML='<div class="sx-hint">Codes look like HM-XXXX. Try HM-DEMO.</div>';return;}const p=SXAPI.byCode(v);L=p?[p]:[];}
+  ar.innerHTML=L.length?L.map(p=>'<div class="sx-rr">'+avH(p)+'<div class="sx-who">'+ttl(p)+'<div class="sx-nm">'+esc(p.name)+'</div></div>'+addBtn(p)+'</div>').join(''):'<div class="sx-hint">No player found.</div>';}
+/* one click handler for everything */
+function onClick(e){const t=e.target;if(!R)return;const g=s=>t.closest(s);let x;
+  if(!g('.sx-menu')&&!g('[data-more]'))closeMenus();
+  if((x=g('[data-prev] button'))){SX.full=x.dataset.v==='full';try{localStorage.setItem('hm_sx_prev',SX.full?'full':'guest');}catch(e){}redraw();return;}
+  if((x=g('[data-lbt] button'))){SX.lb.tab=x.dataset.v;lbDraw();return;}
+  if((x=g('[data-board] button'))){if(SX.lb.tab==='skirmish')SX.lb.sk=x.dataset.v;else SX.lb.wg=x.dataset.v;lbDraw();return;}
+  if((x=g('[data-per] button'))){SX.lb.period=x.dataset.v;lbDraw();return;}
+  if((x=g('[data-fil] button'))){SX.lb.filter=x.dataset.v;lbDraw();return;}
+  if((x=g('[data-big]'))){big(x.dataset.big);return;}
+  if((x=g('#sxLb [data-i]'))){const r=SX.lbRows[+x.dataset.i];card(r,'<div class="sx-mean">'+BNAME[SX.lbB]+': <b style="color:#9b3324">'+BOARDS[SX.lbB].fmt(r.v)+'</b> · #'+(+x.dataset.i+1)+' this '+(SX.lb.period==='week'?'week':'month')+' · set '+r.d+'</div>');return;}
+  if(g('#sxLb [data-me]')){const me=SXAPI.me();card(me,'<div class="sx-mean">'+BNAME[SX.lbB]+': <b style="color:#9b3324">'+BOARDS[SX.lbB].fmt(BOARDS[SX.lbB].me)+'</b> · #482</div>');return;}
+  if((x=g('[data-sub] button'))){SX.fr.sub=x.dataset.v;frDraw();return;}
+  if((x=g('[data-am] button'))){SX.am=x.dataset.v;x.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===x));const i=q('#sxQ');i.value='';i.placeholder=SX.am==='name'?'Type a player name…':'Enter a code like HM-DEMO';addSearch();i.focus();return;}
+  if(g('[data-copy]')){const c=SXAPI.myCode();try{navigator.clipboard.writeText(c).catch(()=>{});}catch(e){}toast(null,'Friend code <b>'+c+'</b> copied.');return;}
+  if(g('[data-add]')){addPop();return;}
+  if((x=g('[data-addp]'))){const p=SXAPI.find(x.dataset.addp);sendReq(p);if(q('#sxAr'))addSearch();else if(!q('#sxOv').hidden)shut();return;}
+  if((x=g('[data-inv]'))){shut();invite(x.dataset.inv);return;}
+  if((x=g('[data-acc]'))){const p=SXAPI.find(x.dataset.acc);SXAPI.accept(p.name);toast(p,'You and <b>'+esc(p.name)+'</b> are now friends.');redraw();return;}
+  if((x=g('[data-dec]'))){SXAPI.decline(x.dataset.dec);redraw();return;}
+  if((x=g('[data-can]'))){SXAPI.cancel(x.dataset.can);redraw();return;}
+  if((x=g('[data-unb]'))){SXAPI.unblock(x.dataset.unb);redraw();return;}
+  if((x=g('[data-more]'))){const had=x.parentNode.querySelector('.sx-menu');closeMenus();if(had)return;const n=x.dataset.more,m=window.document.createElement('div');m.className='sx-menu';m.dataset.n=n;m.innerHTML='<button data-mx="v">View Profile</button><button data-mx="r">Remove Friend</button><button class="bad" data-mx="b">Block</button>';x.parentNode.appendChild(m);return;}
+  if((x=g('[data-mx]'))){const n=x.closest('.sx-menu').dataset.n,p=SXAPI.find(n),k=x.dataset.mx;closeMenus();
+    if(k==='v')card(p);if(k==='r')rmAsk(p);if(k==='b')blAsk(p);return;}
+  if((x=g('[data-rm]'))){rmAsk(SXAPI.find(x.dataset.rm));return;}
+  if((x=g('[data-bl]'))){blAsk(SXAPI.find(x.dataset.bl));return;}
+  if(g('[data-ok]')){const f=SX.ok;shut();if(f)f();return;}
+  if(g('[data-close]')||t===q('#sxOv')){shut();return;}
+  if((x=g('[data-card]'))){card(SXAPI.find(x.dataset.card));return;}
+  if(g('#sxFIcon')){SX.panel=!SX.panel;panelDraw();return;}
+  if(g('[data-pcl]')){SX.panel=false;panelDraw();return;}
+  if(g('[data-reqgo]')||g('[data-full]')){SX.fr.sub=g('[data-reqgo]')?'req':'friends';SX.panel=false;panelDraw();openFriends();return;}
+}
+function rmAsk(p){confirmPop('Remove '+p.name+'?','They won’t be told.','Remove',()=>{SXAPI.remove(p.name);toast(p,esc(p.name)+' removed from your friends.');redraw();});}
+function blAsk(p){confirmPop('Block '+p.name+'?','They’ll be removed and can’t send you requests or invites.','Block',()=>{SXAPI.block(p);toast(p,esc(p.name)+' blocked.');redraw();});}
+function openFriends(){try{showScreen('profile');}catch(e){}try{hmPfMain('friends');}catch(e){}}
+/* ---------- wire into the menu ---------- */
+function init(){R=(typeof hmSR==='function')?hmSR():null;if(!R||R.getElementById('sxLb'))return !!R;
+  const lbTab=R.querySelector('.nav-tab[data-screen="leaderboard"]');if(!lbTab||lbTab.hidden)return true;   // itch: no leaderboard, no friends
+  const st=window.document.createElement('style');st.textContent=SXCSS;R.appendChild(st);
+  const scr=R.getElementById('screen-leaderboard'),sw=scr&&scr.querySelector('.soon-wrap');if(sw)sw.style.display='none';
+  const lb=window.document.createElement('div');lb.id='sxLb';lb.className='sx sx-wrap';scr.appendChild(lb);
+  const mt=R.querySelector('.pf-mtabs');if(mt){const b=window.document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='pf-mtab';b.dataset.m='friends';b.textContent='Friends';b.onclick=()=>hmPfMain('friends');mt.appendChild(b);}
+  const arm=R.getElementById('pfArmory');if(arm){const f=window.document.createElement('div');f.id='pfFriends';f.className='sx sx-wrap';f.style.padding='10px 0 30px';f.hidden=true;arm.parentNode.insertBefore(f,arm);}
+  const hd=R.querySelector('.app-header');if(hd){const b=window.document.createElement('button');b.type='button';b.id='sxFIcon';b.className='sx-ficon';b.title='Friends';b.setAttribute('aria-label','Friends');
+    b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.5c2.7.2 4.6 1.9 5.2 5"/></svg><span class="sx-bd" id="sxBd" hidden></span>';hd.appendChild(b);}
+  ['sxPanel:sx sx-panel','sxOv:sx sx-ov','sxToasts:sx sx-toasts'].forEach(s=>{const [id,c]=s.split(':'),d=window.document.createElement('div');d.id=id;d.className=c;if(id==='sxOv')d.hidden=true;R.appendChild(d);});
+  R.addEventListener('click',onClick);
+  R.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('#sxOv').hidden){shut();e.stopPropagation();}});
+  const _pm=hmPfMain;window.hmPfMain=hmPfMain=function(t){const f=R.getElementById('pfFriends');
+    if(t==='friends'){HM.pfMain='friends';R.querySelectorAll('.pf-mtab').forEach(b=>b.classList.toggle('on',b.dataset.m==='friends'));R.getElementById('pfStatsPane').hidden=true;R.getElementById('pfArmory').hidden=true;if(f)f.hidden=false;frDraw();return;}
+    if(f)f.hidden=true;return _pm.apply(this,arguments);};
+  redraw();return true;}
+let tries=0;const iv=setInterval(()=>{tries++;try{if(init()||tries>100)clearInterval(iv);}catch(e){clearInterval(iv);}},150);
+/* keep the panel under the header if the window changes */
+window.addEventListener('resize',()=>{try{if(SX.panel)panelDraw();}catch(e){}});
+})();
+</script>
+
 </body>
 </html>

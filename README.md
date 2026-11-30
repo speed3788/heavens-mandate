@@ -2,7 +2,7 @@
 
 A browser lane battler. Build hands of cards to 21, form Synergies, and send your army across the bridge.
 
-**Build 13.26**: War Games: three modes (Clash of Dragons, Scholars, Fortune), a new Play page, and a sleepy Huanglong (see Changes below).
+**Build 13.27**: a preview of the Leaderboard and Friends list with sample players, plus War Games: three modes, a new Play page and a sleepy Huanglong (see Changes below).
 
 ## Play
 
@@ -127,6 +127,7 @@ Local testing: add `?net=local` to the URL and open two tabs of the same browser
 - **13.24:** Fortune: every minute each player gets **Heaven's Bounty**, a card worth 100–500 gold. The Heaven's Mandate dragon now flies even when the bridge is full. New Scholars description: "Opponent's slot total is now revealed. But at what cost?"
 - **13.25:** Fortune cards retuned: longer timers (30 s), bigger ranges (Free Cards, Bust Shield, Scattered Cards, Price Hike, Burned Slot), and Dragon's Favor sends a 100, 200 or 300 damage dragon. Repair is gone. The fortune bar now keeps its leftovers for the next card.
 - **13.26:** Clash of Dragons: when you send a wave with no Synergy, your Huanglong sometimes curls up for a nap by your fortress (once per no-Synergy streak, just for looks).
+- **13.27:** **preview of the Leaderboard and Friends list, filled with sample players** (no real accounts yet — tell us what you think). Leaderboard: Skirmish (Fewest Waves, Highest DPS), Ranked (coming soon) and War Games (Clash of Dragons, Scholars, Fortune), weekly and monthly, Global or Friends, with monthly reward titles and a #1 avatar for each board. Friends: a Friends tab on your Profile and a friends button in the top bar — add friends by name, friend code or from recent opponents, see who's online, invite, remove or block. A switch shows the full-game view or the guest view.
 - **13.7:** the Rank page is now called **Leaderboard**; it just says "Coming Soon" (no box), right under the banner. On Profile, the Unranked tab is now **Skirmish** and the GUEST tag under your name is gone. The Ranked card on the Play page no longer has a Coming Soon label (it still can't be tapped yet).
 - **Pause** against the computer (Options), and a **Computer** tab on your Profile with Easy / Normal / Hard / Expert records.
 - **Locked content:** secret Synergies and late-match timeline entries unlock only by playing.
