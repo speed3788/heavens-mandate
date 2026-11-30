@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.25</title>
+<title>Heaven's Mandate · Build 13.26</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.25</div>
+    <div class="sub">Build #13.26</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -6136,7 +6136,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.25 · Prototype</span>
+            <span class="settings-row-value">#13.26 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -9502,6 +9502,42 @@ WG_ART.redenv='menu/wg_redenv.webp';
   const sec=R&&R.getElementById('screen-wargames');if(sec&&WG_CARDS.some(m=>!m.soon&&!sec.querySelector('.bc-wg-'+m.id))){sec.innerHTML='';r=_ws.apply(this,arguments);}
   if(R&&!R.getElementById('wgCss3')){const st=document.createElement('style');st.id='wgCss3';
   st.textContent='#screen-wargames .bc-wg-redenv{--art:url(menu/wg_redenv.webp)}';R.appendChild(st);}}catch(e){}return r;};}
+</script>
+
+<style>
+/* ═══ 13.26 Clash of Dragons · Sleepy Huanglong (looks only) ═══ */
+.hlz{position:absolute;z-index:6;pointer-events:none;animation:hlzFade 3.9s linear forwards}
+.hlz .spr{position:absolute;inset:0;background:url(fx/hl_sleep.webp) 0 0/auto 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));
+  animation:hlzDown 1.04s steps(8) forwards,hlzNap 1.2s steps(8) 1.04s infinite}
+.hlz.toLeft .spr{transform:scaleX(-1)}          /* the bridge is mirrored: this keeps the art's own facing on the player's side */
+.hlz .zz{position:absolute;top:30%;font:italic 700 calc(var(--s)*.16) Georgia,serif;color:#fff3c4;text-shadow:0 0 6px rgba(0,0,0,.6);opacity:0;transform:scaleX(-1)}
+.hlz.toLeft .zz{right:22%;animation:hlzZL 1.6s ease-out forwards}
+.hlz.toRight .zz{left:22%;animation:hlzZR 1.6s ease-out forwards}
+.hlz .zz.z1{animation-delay:1.04s}.hlz .zz.z2{animation-delay:1.64s}.hlz .zz.z3{animation-delay:2.24s}
+@keyframes hlzFade{0%{opacity:0}9%{opacity:1}79%{opacity:1}100%{opacity:0}}
+@keyframes hlzDown{from{background-position-x:0}to{background-position-x:calc(var(--s)*-8)}}
+@keyframes hlzNap{from{background-position-x:calc(var(--s)*-8)}to{background-position-x:calc(var(--s)*-16)}}
+@keyframes hlzZL{0%{opacity:0;transform:scaleX(-1) translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:scaleX(-1) translate(-14px,-40px) scale(1.2)}}
+@keyframes hlzZR{0%{opacity:0;transform:scaleX(-1) translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:scaleX(-1) translate(14px,-40px) scale(1.2)}}
+.gfx-none .hlz{display:none}
+</style>
+<script>
+/* 13.26 Sleepy Huanglong — Clash of Dragons only, looks only (no damage).
+   A side's no-Synergy send makes its Huanglong nap in front of its own fortress (~1s lying down, ~2s asleep, fades).
+   Back-to-back no-Synergy sends show it once; after that side sends a Synergy, its next no-Synergy send shows it again.
+   Each side keeps its own streak. Host / local only: the online guest sees it through the bridge copy. */
+const HLZ={s:null,p:false,e:false};
+function hlzShow(side){const br=$('bridge');if(!br||!S.running)return;
+  const W=br.clientWidth,sz=Math.round(W*.115),off=Math.round(W*.043),top=-Math.round(W*.0284);
+  const el=document.createElement('div');el.className='hlz '+(side==='p'?'toLeft':'toRight');
+  el.innerHTML='<div class="spr"></div><i class="zz z1">z</i><i class="zz z2">z</i><i class="zz z3">z</i>';
+  el.setAttribute('style','left:'+(side==='p'?W-off-sz:off)+'px;top:'+top+'px;width:'+sz+'px;height:'+sz+'px;--s:'+sz+'px');
+  br.appendChild(el);setTimeout(()=>el.remove(),4000);}
+{const _l=cdLaunch;cdLaunch=function(side,w){
+  try{if(window.cdDragons&&cdDragons()&&w){if(HLZ.s!==S){HLZ.s=S;HLZ.p=HLZ.e=false;}
+    const syn=(w.hand&&w.hand!=='none')||w.fl;
+    if(syn)HLZ[side]=false;else if(!HLZ[side]){HLZ[side]=true;hlzShow(side);}}}catch(e){}
+  return _l.apply(this,arguments);};}
 </script>
 </body>
 </html>
