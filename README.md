@@ -2,7 +2,7 @@
 
 A browser lane battler. Build hands of cards to 21, form Synergies, and send your army across the bridge.
 
-**Build 13.9**: computer levels renamed to army ranks, new Choose Your Trial and Skirmish pop-ups, a redesigned room page, and Nine Dragons now hits the fortress (see Changes below).
+**Build 13.26**: War Games: three modes (Clash of Dragons, Scholars, Fortune), a new Play page, and a sleepy Huanglong (see Changes below).
 
 ## Play
 
@@ -116,6 +116,17 @@ Local testing: add `?net=local` to the URL and open two tabs of the same browser
 - **13.12:** the play page now reads Tutorial (Ranked once the tutorial is finished), Battle, Training Grounds. **Battle** opens a pop-up: Skirmish, or Arcade (coming soon). Zhuge Liang explains each stage change (7:00, 9:00, 12:00, 15:00) a moment after it begins.
 - **13.13:** new story tutorial, "The Night Before Red Cliffs": story scenes, one short line per lesson (Prev/Next kept), lessons on Zhuge Liang's war map with soldiers starting mid-bridge and marching fast, a free practice wave at the end, and Zhuge Liang moving to his usual in-game spot.
 - **13.14:** soldiers march 40% faster on their own half (65% from 9:00); FILL and NEW become brush-stroke **Rally** and **Reroll** buttons (Rally's strokes light up for the slots it will fill, Reroll shows how many rerolls are left and glows gold when usable); the deck moves left and Cost sits next to the Barracks.
+- **13.15:** the Rally button is called **Fill** again; new pictures for How a Match Works in Tactics.
+- **13.16:** **War Games**, new battlefields with their own rules of war. The first mode is **Clash of Dragons**: every Synergy also sends a Huanglong dragon (bigger hands send bigger dragons) that burns and stuns soldiers on its way and hits the barricades. A Monolith combo sends a second dragon. At 5:00 the Barracks holds only A, 10, J, Q and K. There are no sieges. Online, with its own matchmaking. War Games results are kept separately and don't count toward missions, titles or your record. Also: Reroll works only before the battle starts, and the War Council's Random battlefield shows the war map.
+- **13.17:** War Games **Find / Host / Join with code** (private or public rooms with the battlefield picker), and a faster online search for Skirmish and War Games.
+- **13.18:** the player who joins a room can see the dragons again (Clash of Dragons and the Huanglong of Heaven's Mandate, Nine Dragons and Emperor's Sovereign).
+- **13.19:** a line on the log-in screen: *"Inspired by the Three Kingdoms, but very loosely."*
+- **13.20:** War Games mode **Scholars**: your slot totals are hidden, but you can see your opponent's totals; a bust gives back a quarter of that slot's cost; 250 starting gold; HP bars, Synergy bars, damage numbers and Zhuge Liang's Counsel are off. The War Games page shows each mode as a card that opens a scroll. Pop-ups across the game become unrolling scrolls.
+- **13.21–13.22:** War Games mode **Fortune** ("Feeling lucky?"): every Synergy fills a fortune bar; when it's full, your next card is a fortune card, either a boost for you or a misfortune for your opponent. Both players open the match with a free fortune. In Fortune, the bridge holds 15 soldiers (20 from 5:00), a full bridge can still send (it only fills the bar), gold never drops below 5 a second, and Send recharges in 10 seconds (instantly from 5:00).
+- **13.23:** new Play page: **Battle · War Games · Training**, with War Council below. The Tutorial takes Training's place until you finish it. Training opens Tactics and Synergies.
+- **13.24:** Fortune: every minute each player gets **Heaven's Bounty**, a card worth 100–500 gold. The Heaven's Mandate dragon now flies even when the bridge is full. New Scholars description: "Opponent's slot total is now revealed. But at what cost?"
+- **13.25:** Fortune cards retuned: longer timers (30 s), bigger ranges (Free Cards, Bust Shield, Scattered Cards, Price Hike, Burned Slot), and Dragon's Favor sends a 100, 200 or 300 damage dragon. Repair is gone. The fortune bar now keeps its leftovers for the next card.
+- **13.26:** Clash of Dragons: when you send a wave with no Synergy, your Huanglong sometimes curls up for a nap by your fortress (once per no-Synergy streak, just for looks).
 - **13.7:** the Rank page is now called **Leaderboard**; it just says "Coming Soon" (no box), right under the banner. On Profile, the Unranked tab is now **Skirmish** and the GUEST tag under your name is gone. The Ranked card on the Play page no longer has a Coming Soon label (it still can't be tapped yet).
 - **Pause** against the computer (Options), and a **Computer** tab on your Profile with Easy / Normal / Hard / Expert records.
 - **Locked content:** secret Synergies and late-match timeline entries unlock only by playing.
