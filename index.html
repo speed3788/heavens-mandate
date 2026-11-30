@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.24</title>
+<title>Heaven's Mandate · Build 13.25</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.24</div>
+    <div class="sub">Build #13.25</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -6136,7 +6136,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.24 · Prototype</span>
+            <span class="settings-row-value">#13.25 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -9244,7 +9244,7 @@ body.wg-re #synergy .sh-chips{display:none!important}
 /* ══ War Games mode 3: Red Envelopes ("Feeling lucky?")  — spec: claude/red-envelopes-mode.md ══
    Every Synergy you send adds to your fortune odds (L1 +5, L2 +10, L3 +15, L4 +20; max 100; back to 0 after a fortune).
    A paid card can turn out to be a fortune card (costs the normal card price, never goes in a slot). It is EITHER a fortune
-   for you OR a misfortune for your opponent (one random pick from 27). The card waits in the middle until it's tapped
+   for you OR a misfortune for your opponent (one random pick from 26). The card waits in the middle until it's tapped
    (or 15 s), rips, and then its effect starts. The computer opens its cards at once. Same one again = longer, not stronger.
    Host / local decides everything; the online guest sees its own odds, mini cards and card through the snapshot. */
 WG_POOL.redenv='hm101-wgred-';WG_NAME.redenv='Fortune';
@@ -9267,33 +9267,32 @@ const RE_R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 /* f: fortunes for the drawer.  t = seconds, c = uses.  d = what the drawer reads, o = what Counsel tells the other player */
 const RE_F={
  gold:{n:'Lucky Gold',v:()=>RE_R(50,300),d:v=>'+'+v+' gold.'},
- rush:{n:'Gold Rush',t:15,d:()=>'Double gold per second for 15s.'},
+ rush:{n:'Gold Rush',t:30,d:()=>'Double gold per second for 30s.'},
  bounty:{n:'Bounty',t:30,d:()=>'Double gold per kill for 30s.'},
  thief:{n:'Thief',t:15,v:()=>RE_R(5,10),d:v=>"Take "+v+"% of your opponent's gold income every second for 15s."},
- free:{n:'Free Cards',c:[3,5],d:c=>'Your next '+c+' cards are free.'},
+ free:{n:'Free Cards',c:[5,10],d:c=>'Your next '+c+' cards are free.'},
  disc:{n:'Discount',t:15,d:()=>'Cards cost half for 15s.'},
  reroll:{n:'Free Reroll',c:[1,3],d:c=>c+' free reroll'+(c>1?'s':'')+' to use mid-battle. Rerolls only the cards in your slots.'},
  peek:{n:'Peek',t:10,d:()=>'Your top card is face-up for 10s.'},
- shield:{n:'Bust Shield',c:[1,1],d:()=>"Your next bust doesn't bust; that card is just thrown away."},
+ shield:{n:'Bust Shield',c:[1,5],d:c=>c>1?('Your next '+c+" busts don't bust; those cards are just thrown away."):"Your next bust doesn't bust; that card is just thrown away."},
  extra:{n:'Extra Wave',t:20,d:()=>'Send 1 wave above the soldier limit for 20s.'},
  ready:{n:'Ready Now',d:()=>'Send recharges instantly.'},
  rise:{n:'Rising Synergy',c:[1,1],d:()=>"Your next Synergy's stats are doubled."},
- cry:{n:'Battle Cry',t:20,d:()=>'Your soldiers hit 25% harder for 20s.'},
- wall:{n:'Iron Wall',t:20,d:()=>'Your soldiers take half damage for 20s.'},
+ cry:{n:'Battle Cry',t:30,d:()=>'Your soldiers hit 25% harder for 30s.'},
+ wall:{n:'Iron Wall',t:30,d:()=>'Your soldiers take half damage for 30s.'},
  reinf:{n:'Reinforcements',d:()=>'5 free Foot Soldiers join the path.'},
- repair:{n:'Repair',d:()=>'All your damaged barricades go back to full.'},
  heal:{n:'Fortress Blessing',v:()=>RE_R(300,500),d:v=>'Your fortress heals '+v+' HP.'},
  freeze:{n:'Frozen Ranks',d:()=>'Enemy soldiers on the field are stunned for 5s.'},
- dragon:{n:"Dragon's Favor",d:()=>'A small Huanglong dragon sweeps the bridge.'}};
+ dragon:{n:"Dragon's Favor",v:()=>[100,200,300][0|Math.random()*3],d:v=>'A Huanglong dragon sweeps the bridge for '+v+' damage.'}};
 /* m: misfortunes for the opponent.  d = drawer's card, dv = the victim's mini card */
 const RE_M={
- scatter:{n:'Scattered Cards',v:()=>RE_R(1,3),d:v=>v+" card"+(v>1?'s land':' lands')+" in your opponent's slots. They can bust.",dv:v=>v+' card'+(v>1?'s':'')+' landed in your slots.'},
- hike:{n:'Price Hike',t:15,d:()=>"Your opponent's cards cost double for 15s.",dv:()=>'Your cards cost double for 15s.'},
+ scatter:{n:'Scattered Cards',v:()=>RE_R(3,5),d:v=>v+" cards land in your opponent's slots. They can bust.",dv:v=>v+' cards landed in your slots.'},
+ hike:{n:'Price Hike',tv:true,v:()=>RE_R(10,25),d:v=>"Your opponent's cards cost double for "+v+"s.",dv:v=>'Your cards cost double for '+v+'s.'},
  closed:{n:'Closed Barracks',t:5,d:()=>"Your opponent can't draw cards for 5s.",dv:()=>"You can't draw cards for 5s."},
  fog:{n:'Fog of War',t:15,d:()=>"Your opponent's slot totals are hidden for 15s.",dv:()=>'Your slot totals are hidden for 15s.'},
- burn:{n:'Burned Slot',d:()=>"One of your opponent's slots is thrown away, cards and all.",dv:()=>'One of your slots was thrown away.'},
+ burn:{n:'Burned Slot',v:()=>RE_R(1,5),d:v=>v>1?(v+" of your opponent's slots are thrown away, cards and all."):"One of your opponent's slots is thrown away, cards and all.",dv:v=>v>1?(v+' of your slots were thrown away.'):'One of your slots was thrown away.'},
  shuffle:{n:'Shuffled Slots',d:()=>"Two of your opponent's slots swap their cards.",dv:()=>'Two of your slots swapped their cards.'},
- weak:{n:'Weak Arms',t:20,d:()=>"Your opponent's soldiers hit 25% softer for 20s.",dv:()=>'Your soldiers hit 25% softer for 20s.'},
+ weak:{n:'Weak Arms',t:30,d:()=>"Your opponent's soldiers hit 25% softer for 30s.",dv:()=>'Your soldiers hit 25% softer for 30s.'},
  muddle:{n:'Muddled Synergy',c:[1,1],d:()=>"Your opponent's next Synergy's stats are cut in half.",dv:()=>"Your next Synergy's stats are cut in half."}};
 const RE_ALL=Object.keys(RE_F).map(id=>({id,mis:false})).concat(Object.keys(RE_M).map(id=>({id,mis:true})));
 
@@ -9311,17 +9310,17 @@ function reGet(side,id){if((typeof NET!=='undefined')&&NET.view&&side==='p'){con
 function reHas(side,id){return !!reGet(side,id);}
 function reCount(side,id){const a=reGet(side,id);return a?(a.c||0):0;}
 function reUse(side,id){const st=reSt(side),a=st.act.find(x=>x.id===id);if(!a)return false;a.c--;if(a.c<=0)st.act.splice(st.act.indexOf(a),1);return true;}
-function reAddAct(side,id,mis,c,d,v){const st=reSt(side),D=mis?RE_M[id]:RE_F[id];if(!D.t&&!D.c)return;
+function reAddAct(side,id,mis,c,d,v){const st=reSt(side),D=mis?RE_M[id]:RE_F[id];const dur=D.tv?(v||0):(D.t||0);if(!dur&&!D.c)return;
   const a=st.act.find(x=>x.id===id&&x.mis===mis);
-  if(a){if(D.t){a.left+=D.t;a.tot+=D.t;}if(D.c)a.c+=c;if(v!=null)a.v=Math.max(a.v||0,v);a.d=d;return;}
-  st.act.push({id,mis,n:D.n,d,c:D.c?c:0,left:D.t||0,tot:D.t||0,v});}
+  if(a){if(dur){a.left+=dur;a.tot+=dur;}if(D.c)a.c+=c;if(v!=null)a.v=Math.max(a.v||0,v);a.d=d;return;}
+  st.act.push({id,mis,n:D.n,d,c:D.c?c:0,left:dur,tot:dur,v});}
 
 /* ── odds: every Synergy sent (host / local reads the battle log) ── */
 setInterval(()=>{try{
   if(typeof S==='undefined'||!S||!reOn()||((typeof NET!=='undefined')&&NET.view))return;
   reSt('p');const L=S.log;if(!L)return;
   if(RE.log!==L){RE.log=L;RE.lp=(L.pWaves||[]).length;RE.le=(L.eWaves||[]).length;}
-  const add=(side,w)=>{let lv=RE_LV[w.hand]||0;if(!lv&&w.fl)lv=3;if(lv){const st=reSt(side);st.odds=Math.min(100,st.odds+lv*RE_STEP);}};
+  const add=(side,w)=>{let lv=RE_LV[w.hand]||0;if(!lv&&w.fl)lv=3;if(lv){const st=reSt(side);st.odds=st.odds+lv*RE_STEP;}};
   while((L.pWaves||[]).length>RE.lp)add('p',L.pWaves[RE.lp++]);
   while((L.eWaves||[]).length>RE.le)add('e',L.eWaves[RE.le++]);
   if(RE_OPEN&&S.running&&!S.preMatch&&!RE.opened){RE.opened=true;reOpening();}
@@ -9350,7 +9349,7 @@ function reTry(fromFill,side){side=side||reMe();if(!reOn()||!S.running)return fa
   if(RE_FILL?st.odds<100:(!(st.odds>0)||Math.random()*100>=st.odds))return false;
   const ai=side==='e'&&!((typeof NET!=='undefined')&&NET.flip);
   if(ai)AI.gold-=DRAW_COST;else{S.gold-=DRAW_COST;flyText('-'+DRAW_COST+'g');}
-  st.odds=0;const card=reMakeCard(st);
+  st.odds=Math.max(0,st.odds-100);const card=reMakeCard(st);
   try{snd('coin');}catch(e){}
   if(ai)reApply(side,card);else st.pend.push(card);
   if(!fromFill){S.primed=false;}
@@ -9381,12 +9380,11 @@ function reFort(side,id,v,c){const foe=reFoe(side);
   if(id==='gold'){rePurse(side,v);if(side==='p')flyText('+'+v,true);}
   else if(id==='ready'){if(side==='p'){S.energyReady=true;S.energyProgress=1;}else{AI.energyReady=true;AI.energyProgress=1;}}
   else if(id==='reinf'){const m=S;for(let i=0;i<5;i++)setTimeout(()=>{if(S===m&&S.running)spawnUnit(fodderSuit(i),0,'fodder',side,1,1,1,'none',1,null,0,1,null);},i*400);}
-  else if(id==='repair'){(S.barr?S.barr[side]:[]).forEach(b=>{if(b.alive&&b.hp<b.max){b.hp=b.max;b._rallied=true;barrDamage(b,0);}});}
   else if(id==='heal'){if(side==='p')S.pBaseHP=Math.min(BASE_HP,S.pBaseHP+v);else S.eBaseHP=Math.min(BASE_HP,S.eBaseHP+v);}
   else if(id==='freeze'){const until=performance.now()+5000;S.units.forEach(t=>{if(!t.alive||t.side!==foe)return;t.stunUntil=Math.max(t.stunUntil||0,until);
     if(t.el){if(!t.el.querySelector('.stunbolt'))t.el.insertAdjacentHTML('beforeend','<div class="stunbolt"></div>');t.el.classList.add('stunned');
       setTimeout(()=>{if(t.el&&(t.stunUntil||0)<=performance.now()+50){t.el.classList.remove('stunned');const b=t.el.querySelector('.stunbolt');if(b)b.remove();}},5050);}});}
-  else if(id==='dragon'){try{cdSweep(side,'pair');}catch(e){}}}
+  else if(id==='dragon'){const h={100:'pair',200:'twopair',300:'straight'}[v]||'pair';try{cdSweep(side,h);}catch(e){}}}
 /* misfortunes that happen at once (on the victim's slots) */
 function reSlotsOf(side){return side==='p'?S.slots:AI.slots;}
 function reSetSlot(side,i,arr){if(side==='p')S.slots[i]=arr;else AI.slots[i]=arr;}
@@ -9396,7 +9394,7 @@ function reMis(victim,id,v){const sl=reSlotsOf(victim);
   if(id==='scatter'){for(let k=0;k<v;k++){const c=peek();if(!c)break;S.shoe.pop();const i=Math.floor(Math.random()*5);const slot=reSlotsOf(victim)[i];slot.push(c);
       reShield(slot,victim);
       if(evalHand(slot).bust){const burned=slot.slice();S.discard.push(...burned);reSetSlot(victim,i,[]);reBustFx(victim,i,burned);}}}
-  else if(id==='burn'){const full=[0,1,2,3,4].filter(i=>sl[i].length);if(full.length){const i=full[Math.floor(Math.random()*full.length)],burned=sl[i].slice();S.discard.push(...burned);reSetSlot(victim,i,[]);reBustFx(victim,i,burned);}}
+  else if(id==='burn'){let n=Math.max(1,v||1);while(n-->0){const full=[0,1,2,3,4].filter(i=>sl[i].length);if(!full.length)break;const i=full[Math.floor(Math.random()*full.length)],burned=sl[i].slice();S.discard.push(...burned);reSetSlot(victim,i,[]);reBustFx(victim,i,burned);}}
   else if(id==='shuffle'){const full=[0,1,2,3,4].filter(i=>sl[i].length),rest=[0,1,2,3,4].filter(i=>!sl[i].length);
     const pool=full.length>=2?full:full.concat(rest);if(pool.length>=2){const a=pool.splice(Math.floor(Math.random()*pool.length),1)[0],b=pool[Math.floor(Math.random()*pool.length)];
       const t=sl[a];reSetSlot(victim,a,sl[b]);reSetSlot(victim,b,t);}}}
