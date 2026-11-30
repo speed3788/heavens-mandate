@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.23</title>
+<title>Heaven's Mandate · Build 13.24</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.23</div>
+    <div class="sub">Build #13.24</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -2800,7 +2800,7 @@ function aiSendWave(){
     else setTimeout(()=>{if(S.running)spawnShove(mk());},i*400);
   });
 
-  if(!_reFullE&&(wp.hand==='mandate'||wp.hand==='sflush'||wp.hand==='royal'))mandateSweep('e',wp.hand);
+  if((!_reFullE||(window.reFullSend&&reFullSend()))&&(wp.hand==='mandate'||wp.hand==='sflush'||wp.hand==='royal'))mandateSweep('e',wp.hand);
   AI.energyReady=false;AI.energyProgress=0;AI.patience=0;S.holdE=0;S._heC=0;
 }
 /* Build 7.3: soldier cap + Cao Cao's 3-target charge */
@@ -2867,7 +2867,7 @@ function sendWave(){
   if(staged)msg+=' · '+staged+' card'+(staged>1?'s':'')+' staged';
   if(wp.hand!=='none')msg=wp.name;
   /* 12.6: Synergy names are shouted in a speech bubble from the avatar (see hmShout) */
-  if(!_reFull&&(wp.hand==='mandate'||wp.hand==='sflush'||wp.hand==='royal')){if((typeof NET!=='undefined')&&NET.online)setTimeout(()=>mandateSweep(_sd,wp.hand),0);else mandateSweep('p',wp.hand);} // after the wave toast so the Mandate call-out shows
+  if((!_reFull||(window.reFullSend&&reFullSend()))&&(wp.hand==='mandate'||wp.hand==='sflush'||wp.hand==='royal')){if((typeof NET!=='undefined')&&NET.online)setTimeout(()=>mandateSweep(_sd,wp.hand),0);else mandateSweep('p',wp.hand);} // after the wave toast so the Mandate call-out shows
 }
 
 /* Foot Soldiers — each base sends 5 (9.6: 3 Foot + 2 Spear) on its own every FODDER_CD seconds while it still has a barricade standing */
@@ -2936,7 +2936,7 @@ function loop(now){
   if(S.goldClock>=1000){S.goldClock-=1000;flyText('+'+inc,true);}
   // v6.1: +100 gold every full minute (both sides)
   const mins=Math.floor(S.matchTime/60);
-  if(mins>(S.minutesPaid||0)){S.minutesPaid=mins;if([7,9,12,15].indexOf(mins)<0)snd('minute');{const _mp=window.reMinute?reMinute():100;S.gold+=_mp;AI.gold+=_mp;if(S.log){S.log.pInc+=_mp;S.log.eInc+=_mp;}flyText('+'+_mp,true);say('+'+_mp+' gold — the treasury pays out','good');}}
+  if(mins>(S.minutesPaid||0)){S.minutesPaid=mins;if([7,9,12,15].indexOf(mins)<0)snd('minute');{const _mp=window.reMinute?reMinute():100;if(_mp>0){S.gold+=_mp;AI.gold+=_mp;if(S.log){S.log.pInc+=_mp;S.log.eInc+=_mp;}flyText('+'+_mp,true);say('+'+_mp+' gold — the treasury pays out','good');}}}
   unitTick(dt);towerTick(dt);siegeTick(dt);if(!S.tut){aiTick(dt);fodderTick(dt);}
   // FIX: stop loop on match end instead of continuing
   if(S.pBaseHP<=0||S.eBaseHP<=0){
@@ -6136,7 +6136,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.23 · Prototype</span>
+            <span class="settings-row-value">#13.24 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -7429,7 +7429,7 @@ function netApplySnap(m){if(!NET.view)return;
     if(P.ph===2&&v.ph===3)netBanner('GRAND SIEGE');
     if(P.oS===false&&v.oS){netBanner('FINAL SIEGE');hmPhaseReached('p15');}
     if(P.rk===false&&v.rk){netBanner('LAST SIEGE. REALLY.','34px');hmPhaseReached('p20');}
-    if(v.run&&P.mt!=null){if(Math.floor(v.mt)>Math.floor(P.mt))flyText('+'+v.inc,true);if(Math.floor(v.mt/60)>Math.floor(P.mt/60))flyText('+'+(window.reMinute?reMinute():100),true);}
+    if(v.run&&P.mt!=null){if(Math.floor(v.mt)>Math.floor(P.mt))flyText('+'+v.inc,true);if(Math.floor(v.mt/60)>Math.floor(P.mt/60)){const _mp=window.reMinute?reMinute():100;if(_mp>0)flyText('+'+_mp,true);}}
     NET.vp={pm:v.pm,ph:v.ph,oS:v.oS,rk:v.rk,mt:v.mt};}
   for(const e of (m.e||[])){try{
     if(e[0]==='say')say(e[1],e[2]);else if(e[0]==='snd')snd(e[1],e[2],e[3]);else if(e[0]==='sfx')sfxCardBust(e[1]);
@@ -9154,7 +9154,7 @@ const WG_ART={clash:'menu/wg_clash.webp',scholars:'menu/wg_scholars.webp'};
 const WG_CARDS=[
  {id:'clash',name:'Clash of Dragons',desc:'Every Synergy wakes a dragon.',
   rules:['Every Synergy wakes a dragon.','Each dragon burns and stuns soldiers, then strikes the first barricade standing.','At 5:00 the Barracks holds only A, 10, J, Q, K.']},
- {id:'scholars',name:'Scholars',desc:"You can see your opponent's total in each slot. But at what cost?",
+ {id:'scholars',name:'Scholars',desc:"Opponent's slot total is now revealed. But at what cost?",
   rules:["Your slots no longer show the total, only the slot's suit.","Your opponent's slots show the total instead of cards.",'At 5:00 the Barracks holds only A, 10, J, Q, K.']},
  {id:'soon',name:'Coming Soon',desc:'A new War Game is on its way.',soon:true}];
 const WG_CSS2=`
@@ -9207,6 +9207,7 @@ body.wg-re #synergy .sh-chips{display:none!important}
 #reShow .rc.mis .kd{color:#d9d0c4}
 #reShow .rc .nm{font:700 22px/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;color:#fff1c9;text-shadow:0 2px 6px rgba(60,0,0,.8)}
 #reShow .rc .ds{font:15px/1.35 Georgia,serif;color:#fbe7b0;text-shadow:0 1px 4px rgba(60,0,0,.8)}
+#reShow .rc .amt{font:700 26px/1.1 Cinzel,Georgia,serif;color:#fff1c9;text-shadow:0 2px 8px rgba(60,0,0,.85)}
 #reShow .rc .who{margin-top:4px;font:italic 13px Georgia,serif;color:#f6d27a}
 #reShow .rc .tap{margin-top:10px;font:700 11px Cinzel,Georgia,serif;letter-spacing:.2em;color:#f6d27a;animation:reTap 1.2s ease-in-out infinite alternate}
 @keyframes reTap{from{opacity:.45}to{opacity:1}}
@@ -9248,8 +9249,10 @@ body.wg-re #synergy .sh-chips{display:none!important}
    Host / local decides everything; the online guest sees its own odds, mini cards and card through the snapshot. */
 WG_POOL.redenv='hm101-wgred-';WG_NAME.redenv='Fortune';
 function reOn(){return cdOn()&&WG_MODE==='redenv';}
-var RE_FILL=true,RE_STEP=12.5,RE_CAP=true,RE_FULLSEND=true,RE_GOLD=true;   // RE_FILL: fortune only at a full bar; RE_STEP: % per Synergy level (L1 ×1 … L4 ×4); RE_CAP: bridge 20 / 25 from 5:00; RE_FULLSEND: a full bridge still sends (fills the bar only); RE_GOLD: income never below 5g/s, +200 every minute
-function reMinute(){return reOn()&&RE_GOLD?200:100;}
+var RE_FILL=true,RE_STEP=12.5,RE_CAP=true,RE_FULLSEND=true,RE_GOLD=true;   // RE_FILL: fortune only at a full bar; RE_STEP: % per Synergy level (L1 ×1 … L4 ×4); RE_CAP: bridge limit from RE_CAPS (15 / 20 from 5:00); RE_FULLSEND: a full bridge still sends (fills the bar only); RE_GOLD: income never below 5g/s
+function reMinute(){return reOn()?0:100;}   // Fortune: the minute card is the whole minute reward (Lab entry 1)
+/* the minute card (Heaven's Bounty): 100-500 gold for each player every full minute; never a misfortune, not in the 27-card pool */
+function reMakeMinute(st){const v=RE_R(100,500);return{id:'minute',min:true,mis:false,c:0,v,n:"Heaven's Bounty",d:'+'+v+' gold.',k:++st.seq,t0:S.matchTime};}
 var RE_SEND=true,RE_CAPS=[15,20],RE_OPEN=true;   // RE_CAPS: bridge limit before / from 5:00; RE_OPEN: a free opening fortune for both sides when the battle starts   // Send recharge 10 s, none (instant) from 5:00
 {const _sm=sendMs;sendMs=function(){if(typeof S!=='undefined'&&S&&reOn()&&RE_SEND)return S.matchTime<300?10000:1;return _sm.apply(this,arguments);};}
 function reFullSend(){return reOn()&&RE_FULLSEND;}
@@ -9322,6 +9325,9 @@ setInterval(()=>{try{
   while((L.pWaves||[]).length>RE.lp)add('p',L.pWaves[RE.lp++]);
   while((L.eWaves||[]).length>RE.le)add('e',L.eWaves[RE.le++]);
   if(RE_OPEN&&S.running&&!S.preMatch&&!RE.opened){RE.opened=true;reOpening();}
+  if(S.running&&!S.preMatch){const m=Math.floor(S.matchTime/60);if(RE.min==null)RE.min=m;
+    else if(m>RE.min){RE.min=m;['p','e'].forEach(side=>{const st=reSt(side),card=reMakeMinute(st);
+      if(side==='e'&&!((typeof NET!=='undefined')&&NET.online))reApply(side,card);else st.pend.push(card);});try{snd('coin');}catch(e){}}}
   /* timers run with the match clock; a card left unopened opens itself after 15 s */
   const dt=Math.max(0,S.matchTime-(RE.mt||S.matchTime));RE.mt=S.matchTime;
   if(S.running&&!S.preMatch)['p','e'].forEach(side=>{const st=reSt(side);
@@ -9361,6 +9367,8 @@ function reOpen(side){const st=reSt(side);const card=st.pend.shift();if(card)reA
 function reSay(side,mine,theirs,kind){/* Counsel: each player's own setting decides */
   if(side==='p')netSay(mine,kind,theirs,kind);else netSay(theirs,kind,mine,kind);}
 function reApply(side,card){if(!S||!S.running)return;const foe=reFoe(side),id=card.id;
+  if(card.min){rePurse(side,card.v);if(side==='p')flyText('+'+card.v,true);if(S.log)S.log[side+'Inc']=(S.log[side+'Inc']||0)+card.v;
+    reSay(side,"Heaven's Bounty: +"+card.v+' gold.',"Your opponent received Heaven's Bounty.",'good');try{renderAll();}catch(e){}return;}
   if(card.mis){const D=RE_M[id],dv=D.dv(card.v);
     reSay(side,'Misfortune sent — '+D.n+': '+card.d,'Misfortune! '+D.n+' — '+dv,'bad');
     reMis(foe,id,card.v);reAddAct(foe,id,true,card.c||1,dv,card.v);}
@@ -9457,7 +9465,7 @@ function reUI(){try{
     if(old)setTimeout(()=>old.remove(),760);
     REU.shown=key;
     if(p){const el=document.createElement('div');el.className='rc'+(p.mis?' mis':'');
-      el.innerHTML='<div class="half l"></div><div class="half r"></div><div class="tx"><div class="kd">'+(p.mis?'MISFORTUNE':'FORTUNE')+'</div><div class="nm">'+p.n+'</div><div class="ds">'+p.d+'</div>'
+      el.innerHTML='<div class="half l"></div><div class="half r"></div><div class="tx"><div class="kd">'+(p.mis?'MISFORTUNE':'FORTUNE')+'</div><div class="nm">'+p.n+'</div>'+(p.min?'<div class="amt" style="font-size:'+(26+Math.round((p.v-100)/400*22))+'px">+'+p.v+' gold</div>':'<div class="ds">'+p.d+'</div>')
         +(p.mis?'<div class="who">For your opponent</div>':'')+'<div class="tap">Tap to open</div></div>';
       el.onclick=e=>{e.stopPropagation();reTap();};setTimeout(()=>show.appendChild(el),old?250:0);}}
   /* mini cards, where the Synergy bonuses used to be */
