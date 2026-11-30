@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.27</title>
+<title>Heaven's Mandate · Build 13.28</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.27</div>
+    <div class="sub">Build #13.28</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -6136,7 +6136,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.27 · Prototype</span>
+            <span class="settings-row-value">#13.28 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -9719,7 +9719,7 @@ const SXAPI={
   unblock:n=>{DB.blocked=DB.blocked.filter(b=>b.name!==n);},
   myCode:()=>{let c=null;try{c=localStorage.getItem('hm_sx_code');}catch(e){}if(!c){c='HM-'+Math.random().toString(36).slice(2,6).toUpperCase();try{localStorage.setItem('hm_sx_code',c);}catch(e){}}return c;}
 };
-window.SXAPI=SXAPI;
+window.SXAPI=SXAPI;window.SXFULL=()=>SX.full;
 /* ---------- page ---------- */
 const SX={full:true,lb:{tab:'skirmish',sk:'sk-waves',wg:'wg-clash',period:'week',filter:'global'},fr:{sub:'friends'},panel:false};
 try{SX.full=localStorage.getItem('hm_sx_prev')!=='guest';}catch(e){}
@@ -9787,7 +9787,12 @@ function sendReq(p){if(SXAPI.isBlocked(p.name)){toast(p,'Unblock '+esc(p.name)+'
 function invite(n){const p=DB.friends.find(f=>f.name===n);toast(p,'Battle invite sent to <b>'+esc(n)+'</b>. <i>(sample — invites need the server)</i>');
   setTimeout(()=>{Math.random()<.7?toast(p,'<b>'+esc(n)+'</b> would join your War Council room here.'):toast(p,'<b>'+esc(n)+'</b> can’t battle right now.');},3000);}
 function confirmPop(t,sub,ok,f){pop('<div class="sx-pop"><h3>'+t.toUpperCase()+'</h3><div class="sx-hint">'+sub+'</div><div class="sx-pfoot"><button class="sx-btn ghost" data-close="1">Cancel</button><button class="sx-btn red" data-ok="1">'+ok+'</button></div></div>');SX.ok=f;}
-function card(p,extra){if(!p)return;const fr=DB.friends.find(f=>f.name===p.name),wr=p.w+p.l?Math.round(p.w/(p.w+p.l)*100):0;
+function card(p,extra){if(!p)return;
+  if(window.tgOpen&&!p.me){const fr=DB.friends.find(f=>f.name===p.name),A=[];   /* 13.28: player cards are Tiger Tallies */
+    if(SX.full){if(fr){if(fr.st==='on')A.push({l:'Invite',red:1,f:()=>invite(p.name)});A.push({l:'Remove',f:()=>rmAsk(p)});A.push({l:'Block',f:()=>blAsk(p)});}
+      else if(SXAPI.isPending(p.name))A.push({l:'Request sent',off:1});else A.push({l:'+ Add Friend',red:1,f:()=>sendReq(p)});}
+    const note=extra?extra.replace(/<[^>]+>/g,''):'';tgOpen(Object.assign({},p,{note,status:fr?fr.st:null}),{actions:A});return;}
+  if(window.tgOpen&&p.me){tgOpen(null,{});return;}const fr=DB.friends.find(f=>f.name===p.name),wr=p.w+p.l?Math.round(p.w/(p.w+p.l)*100):0;
   const btns=p.me?'':SX.full?(fr?(fr.st==='on'?'<button class="sx-btn red" data-inv="'+esc(p.name)+'">Invite to Battle</button>':'')+'<button class="sx-btn ghost" data-rm="'+esc(p.name)+'">Remove</button><button class="sx-btn ghost" data-bl="'+esc(p.name)+'">Block</button>':addBtn(p)):'';
   pop('<div class="sx-pop"><div class="sx-ctop">'+avH(p,fr&&fr.st)+'<div style="min-width:0">'+ttl(p)+'<div class="sx-nm" style="font-size:22px">'+esc(p.name)+'</div>'+
    (p.src?'<div class="sx-mean">'+(MEAN[p.title]?'<b>'+p.title+'</b> · '+MEAN[p.title]+' · ':'')+'Monthly '+GRP[p.tier]+' · '+BNAME[p.src.b]+' · '+p.src.m+'</div>':'')+(fr?stTxt(fr):'')+'</div></div>'+
@@ -9856,6 +9861,269 @@ function init(){R=(typeof hmSR==='function')?hmSR():null;if(!R||R.getElementById
 let tries=0;const iv=setInterval(()=>{tries++;try{if(init()||tries>100)clearInterval(iv);}catch(e){clearInterval(iv);}},150);
 /* keep the panel under the header if the window changes */
 window.addEventListener('resize',()=>{try{if(SX.panel)panelDraw();}catch(e){}});
+})();
+</script>
+
+<style>
+/* ═══ 13.28 Tiger Tally · backgrounds · room social · game switch ═══ */
+.tg-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(27,21,16,.66);display:grid;place-items:center;padding:16px;overflow-y:auto;font-family:'Crimson Pro',Georgia,serif;color:#2f2115}
+.tg-ov[hidden]{display:none!important}
+.tg-ov *{box-sizing:border-box}
+.tg-tally{width:min(640px,100%);perspective:1600px}
+.tg-in{position:relative;transition:transform .6s;transform-style:preserve-3d}
+.tg-tally.flip .tg-in{transform:rotateY(180deg)}
+.tg-f,.tg-b{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f3e6cc;border-radius:16px;box-shadow:0 0 0 2px #b8892d,0 0 0 6px #f3e6cc,0 0 0 7px #9b3324,0 16px 44px rgba(0,0,0,.55);padding:12px 16px;position:relative;overflow:hidden}
+.tg-f:before,.tg-b:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(155,51,36,.035) 0 2px,transparent 2px 18px);pointer-events:none}
+.tg-b{position:absolute;inset:0;transform:rotateY(180deg);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.tg-tally.flip .tg-b{pointer-events:auto}.tg-tally.flip .tg-f{pointer-events:none}
+.tg-h{display:flex;justify-content:space-between;align-items:center;box-shadow:inset 0 -2px 0 #9b3324;padding-bottom:6px;margin-bottom:10px}
+.tg-h .tn{font:700 18px Cinzel,Georgia,serif;letter-spacing:.16em;color:#9b3324}.tg-h .tn small{font:700 15px 'Noto Serif TC','Songti TC',serif;letter-spacing:.2em;margin-left:6px}
+.tg-h .no{font:600 13px ui-monospace,Menlo,monospace;color:#6a5236;margin-right:56px}
+.tg-seal{position:absolute;right:14px;top:6px;width:46px;height:46px;border-radius:8px;box-shadow:inset 0 0 0 3px rgba(178,40,30,.7);color:rgba(178,40,30,.75);font:700 15px/1 'Noto Serif TC','Songti TC',serif;display:grid;place-items:center;transform:rotate(-8deg);text-align:center;pointer-events:none}
+.tg-body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}
+.tg-p{position:relative;border-radius:8px;overflow:hidden;min-height:190px;background:#f3e6cc center/cover no-repeat}
+.tg-p .tg-av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:110px;height:110px;border-radius:50%;background:#f7efdf center/cover no-repeat}
+.tg-id{display:flex;flex-direction:column;min-width:0}
+.tg-rk{font:600 19px Cinzel,Georgia,serif;letter-spacing:.16em;color:#6a5236;text-transform:uppercase;line-height:1.1}
+.tg-rk.t1{color:#a2643a}.tg-rk.t2{color:#737a84}.tg-rk.t3{font:700 22px 'Noto Serif TC','Songti TC',serif;letter-spacing:.2em;color:#b07d1e;text-shadow:0 0 6px rgba(232,195,90,.75)}
+.tg-nm{font:600 22px 'Crimson Pro',Georgia,serif;line-height:1.15;overflow-wrap:anywhere}
+.tg-note{font-size:14px;color:#6a5236}
+.tg-lf{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px;padding-top:8px;box-shadow:inset 0 1px 0 #d8c39a}
+.tg-lf div{min-width:0}.tg-lf .w2{grid-column:1/-1}
+.tg-lf i{display:block;font:700 11px Cinzel,Georgia,serif;font-style:normal;letter-spacing:.1em;color:#9b3324;text-transform:uppercase}
+.tg-lf b{font:700 16px 'Crimson Pro',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tg-lr{display:flex;align-items:stretch;margin-top:10px;border-radius:8px;overflow:hidden;min-height:38px;background:rgba(255,250,240,.7);box-shadow:inset 0 0 0 1px #d8c39a}
+.tg-sg{display:flex;box-shadow:1px 0 0 #d8c39a}
+.tg-sg button{all:unset;cursor:pointer;display:flex;align-items:center;padding:0 14px;font:700 12px Cinzel,Georgia,serif;letter-spacing:.06em;color:#6a5236}.tg-sg button.on{background:#9b3324;color:#fff6e6}
+.tg-v{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;color:#6a5236;white-space:nowrap;padding:0 8px}.tg-v+.tg-v{box-shadow:inset 1px 0 0 #d8c39a}.tg-v.k{flex:1.4}
+.tg-v b{font:700 17px Cinzel,Georgia,serif;color:#2f2115}
+.tg-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tg-foot>div{display:flex;gap:8px;flex-wrap:wrap}
+.tg-btn{all:unset;cursor:pointer;font:700 13px Cinzel,Georgia,serif;letter-spacing:.05em;padding:6px 12px;border-radius:6px;background:#3a2a1a;color:#f4e8d2;white-space:nowrap}
+.tg-btn.red{background:#9b3324}.tg-btn.ghost{background:transparent;color:#6a5236;box-shadow:inset 0 0 0 1px #cdb68c}.tg-btn[disabled]{opacity:.55;cursor:default}
+.tg-bh{display:flex;gap:14px;align-items:center}.tg-bh .tg-av{width:64px;height:64px;border-radius:50%;background:#f7efdf center/cover no-repeat;flex:none}
+.tg-bh .md{font-size:15px;color:#6a5236}
+.tg-ms{display:grid;grid-template-columns:repeat(3,1fr);border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px #cdb68c}
+.tg-ms div{padding:7px 6px;text-align:center}.tg-ms div+div{box-shadow:inset 1px 0 0 #cdb68c}.tg-ms div:nth-child(4){box-shadow:inset 0 1px 0 #cdb68c}.tg-ms div:nth-child(5),.tg-ms div:nth-child(6){box-shadow:inset 1px 1px 0 #cdb68c}
+.tg-ms b{display:block;font:700 17px Cinzel,Georgia,serif}.tg-ms span{font-size:14px;color:#6a5236}
+.tg-blank{flex:1;min-height:20px}
+.tg-pop{width:min(440px,100%);background:#f4e8d2;border-radius:12px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.tg-pop h3{margin:0;font:700 19px Cinzel,Georgia,serif;letter-spacing:.1em;text-align:center}
+.tg-pop .tg-hint{font-size:16px;color:#6a5236;text-align:center}
+.tg-pop .tg-foot{justify-content:flex-end}
+.tg-big{width:min(720px,100%);padding:12px}.tg-bigi{aspect-ratio:4/3;max-height:70vh;border-radius:8px;background:#f3e6cc center/cover no-repeat}
+.tg-toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:2147483100;width:min(440px,92vw);pointer-events:none}
+.tg-toast{background:#3a2a1a;color:#f4e8d2;border-radius:10px;padding:9px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);font:16px 'Crimson Pro',Georgia,serif;animation:tgT .25s ease-out}
+.tg-toast b{color:#e8c35a}
+@keyframes tgT{from{transform:translateY(12px);opacity:0}}
+@media (max-width:560px){.tg-body{grid-template-columns:110px minmax(0,1fr)}.tg-p{min-height:150px}.tg-p .tg-av{width:84px;height:84px}.tg-lr{flex-wrap:wrap}.tg-sg{width:100%;box-shadow:0 1px 0 #d8c39a}.tg-sg button{flex:1;justify-content:center;padding:6px}}
+@media (max-height:520px){.tg-ov{place-items:start center}.tg-p{min-height:150px}.tg-p .tg-av{width:90px;height:90px}}
+/* room */
+#hmRoom .hm-rttl.tg-art{border-radius:0!important;position:relative;isolation:isolate;overflow:visible;padding:16px 20px!important}
+#hmRoom .hm-rttl.tg-art:before{content:"";position:absolute;inset:0;background:var(--tgart) center var(--tgay,40%)/cover no-repeat;filter:saturate(.45) brightness(1.12);opacity:.4;z-index:-1}
+#hmRoom .hm-rttl.tg-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(244,232,210,.55),rgba(244,232,210,.15) 30%,rgba(244,232,210,.15) 70%,rgba(244,232,210,.55));z-index:-1}
+#hmRoom .hm-rttl.tg-sw{cursor:pointer}
+#hmRoom .hm-rttl .tg-car{color:#9b3324;font-size:.6em;margin-left:10px;display:inline-block;transition:transform .2s;vertical-align:middle}
+#hmRoom .hm-rttl.open .tg-car{transform:rotate(180deg)}
+#hmRoom .hm-rttl.open{z-index:30}
+#hmRoom .tg-ml{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#f4e8d2;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.3);isolation:isolate}
+#hmRoom .tg-ml button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;min-height:62px;cursor:pointer;position:relative;isolation:isolate;background:#f4e8d2;font:700 19px Cinzel,Georgia,serif;letter-spacing:.12em;color:#2a2017;text-shadow:0 1px 0 rgba(255,248,235,.8)}
+#hmRoom .tg-ml button+button{box-shadow:inset 0 1px 0 #e6d6b6}
+#hmRoom .tg-ml button:before{content:"";position:absolute;inset:0;background:var(--tgart) center var(--tgay,40%)/cover no-repeat;filter:saturate(.45) brightness(1.12);opacity:.4;z-index:-1;transition:opacity .15s,filter .15s}
+#hmRoom .tg-ml button:hover:before{opacity:.62;filter:saturate(.7) brightness(1.05)}
+#hmRoom .tg-ml button.cur{box-shadow:inset 4px 0 0 #9b3324}
+#hmRoom .tg-ml .tick{color:#9b3324;margin-left:8px;font-size:16px}
+#hmRoom .hm-pl{position:relative;overflow:hidden}
+#hmRoom .hm-pl>*:not(.tg-pbg):not(.tg-kick){position:relative}
+#hmRoom .tg-pbg{position:absolute;left:0;right:0;top:0;height:62%;background:center/cover no-repeat;filter:saturate(.6) brightness(1.08);opacity:.75;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);pointer-events:none}
+#hmRoom .hm-pl .pav{cursor:pointer}
+#hmRoom .tg-kick{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;font:700 15px Cinzel,Georgia,serif;letter-spacing:.06em;color:#9b3324;padding:4px 9px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(155,51,36,.45);background:rgba(255,250,240,.75);z-index:2}
+#hmRoom .tg-kick:hover{background:#9b3324;color:#fff6e6}
+#hmRoom .tg-addf{all:unset;cursor:pointer;margin:6px auto 0;font:700 15px Cinzel,Georgia,serif;padding:4px 12px;border-radius:6px;background:#9b3324;color:#fff6e6}
+#hmRoom .tg-addf[disabled]{background:#8a7658;cursor:default}
+#hmRoom #tgStrip{margin:12px 18px 0;padding:12px 16px;background:rgba(244,234,219,.72);border-radius:14px;box-shadow:0 4px 18px rgba(20,14,8,.28)}
+#hmRoom #tgStrip .lab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:600 15px Cinzel,Georgia,serif;letter-spacing:.14em;color:#9b3324}
+#hmRoom #tgStrip .row{display:flex;gap:12px;overflow-x:auto;padding:8px 0 2px}
+#hmRoom #tgStrip .tgc{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;flex:none}
+#hmRoom #tgStrip .tgc img{width:48px;height:48px;border-radius:50%;object-fit:cover;cursor:pointer;background:#f7efdf}
+#hmRoom #tgStrip .tgc.inv img{box-shadow:0 0 0 2px #9b3324,0 0 10px rgba(155,51,36,.5);animation:tgPulse 1.2s ease-in-out infinite}
+@keyframes tgPulse{50%{box-shadow:0 0 0 3px #9b3324,0 0 16px rgba(155,51,36,.6)}}
+#hmRoom #tgStrip .tgc span{font-size:15px;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2a2017}
+#hmRoom #tgStrip .tgc button{all:unset;cursor:pointer;font:700 15px Cinzel,Georgia,serif;padding:3px 10px;border-radius:6px;background:#9b3324;color:#fff6e6}
+#hmRoom #tgStrip .tgc button[disabled]{background:#8a7658;cursor:default}
+#hmRoom #tgStrip .sm{font:italic 15px 'Crimson Pro',Georgia,serif;letter-spacing:0;color:#6a5236}
+#blPlayer h3 img.nav,#blAI h3 img.nav{cursor:pointer}
+#blAI h3 .tg-badd,.tg-badd{all:unset;cursor:pointer;margin-left:auto;font:700 13px Cinzel,Georgia,serif!important;letter-spacing:.04em!important;text-transform:none!important;line-height:1.2!important;padding:5px 11px;border-radius:6px;background:#9b3324;color:#fff6e6}
+.tg-badd[disabled]{background:#8a7658;cursor:default}
+#blAI h3{display:flex;align-items:center;gap:8px}
+</style>
+<script>
+/* 13.28: Tiger Tally (player card), player backgrounds (Armory → Backgrounds), room social (friends strip, kick, Add Friend),
+   game switch in the room title, Add Friend on the Battle Report. Friends / invites still use the 13.27 sample data (SXAPI).
+   Your own Tiger Tally uses your real saved matches; online opponents send theirs when you meet ({t:'tg'}).
+   Skipped in builds where the Leaderboard tab is hidden (itch). */
+(function(){
+const BGS=['hermitage','citadel','pavilion','river','cliff'];
+const MODES=[['council','War Council','menu/ink_card_council.webp','40%'],['clash','Clash of Dragons','menu/wg_clash.webp','40%'],['scholars','Scholars','menu/wg_scholars.webp','24%'],['redenv','Fortune','menu/wg_redenv.webp','40%']];
+const SUITS={c:'♣ Iron Standard',s:'♠ Azure Lance',d:'♦ Vermilion Standard',h:'♥ Imperial Standard'};
+const MNAME={council:'War Council',clash:'Clash of Dragons',scholars:'Scholars',redenv:'Fortune'};
+let ON=false;const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FULL=()=>{try{return window.SXFULL?!!SXFULL():true;}catch(e){return true;}};
+const D=window.document,$$=id=>D.getElementById(id);
+function myBg(){if(!FULL())return'plain';let b='plain';try{b=localStorage.getItem('hm_bg')||'plain';}catch(e){}return BGS.indexOf(b)>=0?b:'plain';}
+function bgUrl(k){return k&&k!=='plain'&&BGS.indexOf(k)>=0?'url(menu/pbg_'+k+'.webp)':'none';}
+function roomMode(){return window.WG_ON?(window.WG_MODE||'clash'):'council';}
+/* ---------- stats ---------- */
+function myStats(){let P=[];try{P=pfLoad().matches||[];}catch(e){}const on=P.filter(m=>m.mode&&m.mode!=='practice'&&m.mode!=='wargames').sort((a,b)=>a.t-b.t);
+  const g=L=>({w:L.filter(m=>m.res==='win').length,l:L.filter(m=>m.res!=='win').length,k:L.reduce((a,m)=>a+(m.kills||0),0)});
+  const sk=g(on.filter(m=>!m.ranked)),rk=g(on.filter(m=>m.ranked));let st=0,best=0;on.forEach(m=>{if(m.res==='win'){st++;best=Math.max(best,st);}else st=0;});
+  const u={c:0,s:0,d:0,h:0};on.forEach(m=>{const n=m.units||{};for(const k in u)u[k]+=n[k]||0;});const top=Object.keys(u).sort((a,b)=>u[b]-u[a])[0];
+  const modes={};const mk=L=>({w:L.filter(m=>m.res==='win').length,l:L.filter(m=>m.res!=='win').length,h:L.filter(m=>m.host===true).length,j:L.filter(m=>m.host===false).length,m:L.length});
+  modes.council=mk(P.filter(m=>m.mode==='custom'));let W=[];try{W=(JSON.parse(localStorage.getItem('hm_wargames_v1')||'null')||{}).matches||[];}catch(e){}
+  ['clash','scholars','redenv'].forEach(k=>{modes[k]=mk(W.filter(m=>(m.mode||'clash')===k));});
+  return {sk,rk,def:sk.w+rk.w,streak:best,suit:u[top]?SUITS[top]:'—',hero:on.reduce((a,m)=>a+(m.nat||0),0),bg:myBg(),modes};}
+function fakeStats(name){const h=[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0),n=x=>Math.round(x*(0.6+(h%9)/10)),wl=(w,l)=>({w:n(w),l:n(l)});
+  const md=k=>{const a=wl(20+k*3,14+k*2);return{...a,h:n(12+k),j:n(15+k),m:a.w+a.l};};
+  return {sk:{...wl(118,84),k:n(5120)},rk:{...wl(41,37),k:n(1740)},def:n(97),streak:Math.max(2,n(11)),suit:Object.values(SUITS)[h%4],hero:n(63),bg:BGS[h%5],modes:{council:md(0),clash:md(1),scholars:md(2),redenv:md(3)},sample:true};}
+function meP(){let t='Peasant';try{t=ttName(ttCur());}catch(e){}return {name:HM.name,av:(window.AVS&&AVS.me)||'foot_soldier',title:t,tier:0,me:true,st:myStats()};}
+function oppP(){let t='Peasant';try{t=ttName(NET.oppTitle);}catch(e){}const nm=NET.oppName||HM.opp||'Opponent';
+  return {name:nm,av:(window.AVS&&AVS.opp)||'foot_soldier',title:t,tier:0,st:NET.oppTG||fakeStats(nm),opp:true};}
+/* ---------- Tiger Tally ---------- */
+let OV=null,TQ='sk',CUR=null,ACT=[];
+function ov(){if(!OV){OV=D.createElement('div');OV.id='tgOv';OV.className='tg-ov';OV.hidden=true;D.body.appendChild(OV);
+  OV.addEventListener('click',e=>{const t=e.target,g=s=>t.closest(s);let x;
+    if(t===OV||g('[data-tgc]')){OV.hidden=true;OV.innerHTML='';return;}
+    if((x=g('[data-tq]'))){TQ=x.dataset.tq;draw();return;}
+    if(g('[data-tgflip]')){const T=OV.querySelector('.tg-tally');if(T)T.classList.toggle('flip');return;}
+    if((x=g('[data-tga]'))){const a=ACT[+x.dataset.tga];if(a&&a.f&&!a.off){OV.hidden=true;OV.innerHTML='';a.f();}return;}
+    if((x=g('[data-tgok]'))){const f=OV._ok;OV.hidden=true;OV.innerHTML='';if(f)f();return;}
+    if((x=g('[data-tguse]'))){try{localStorage.setItem('hm_bg',x.dataset.tguse);}catch(e){}OV.hidden=true;OV.innerHTML='';tgRefresh();toast('Background changed.');return;}});
+  D.addEventListener('keydown',e=>{if(e.key==='Escape'&&OV&&!OV.hidden){OV.hidden=true;OV.innerHTML='';e.stopPropagation();}},true);}return OV;}
+function draw(){const p=CUR,s=p.st||fakeStats(p.name),q=s[TQ]||{w:0,l:0,k:0},wr=q.w+q.l?Math.round(q.w/(q.w+q.l)*100)+'%':'—';
+  const h=[...String(p.name)].reduce((a,c)=>a+c.charCodeAt(0),0),mode=roomMode(),M=(s.modes&&s.modes[mode])||{w:0,l:0,h:0,j:0,m:0},mwr=M.w+M.l?Math.round(M.w/(M.w+M.l)*100)+'%':'—';
+  const bg=p.me?myBg():(FULL()?s.bg:s.bg)||'plain',av='background-image:url(av/'+E(p.av)+'.webp)';
+  const acts=ACT.map((a,i)=>'<button type="button" class="tg-btn'+(a.red?' red':'')+'" data-tga="'+i+'"'+(a.off?' disabled':'')+'>'+E(a.l)+'</button>').join('');
+  const flip=OV&&OV.querySelector('.tg-tally.flip');
+  ov().innerHTML='<div class="tg-tally'+(flip?' flip':'')+'"><div class="tg-in"><div class="tg-f">'+
+   '<div class="tg-h"><div class="tn">TIGER TALLY<small>虎符</small></div><div class="no">No. HM-'+(1000+h*7%9000)+'</div></div><div class="tg-seal">天命<br>之將</div>'+
+   '<div class="tg-body"><div class="tg-p" style="background-image:'+bgUrl(bg)+'"><div class="tg-av" style="'+av+'"></div></div><div class="tg-id">'+
+     '<div class="tg-rk'+(p.tier>0?' t'+p.tier:'')+'">'+E(p.title)+'</div><div class="tg-nm">'+E(p.name)+(p.me?' (You)':'')+'</div>'+(p.note?'<div class="tg-note">'+E(p.note)+'</div>':'')+
+     '<div class="tg-lf"><div><i>Favorite Suit</i><b>'+E(s.suit)+'</b></div><div><i>Win Streak</i><b>'+s.streak+'</b></div><div><i>Players Defeated</i><b>'+s.def+'</b></div><div><i>Heroes Awakened</i><b>'+s.hero+'</b></div>'+
+     '<div class="w2"><i>Enemy Units Killed</i><b>'+((s.sk.k||0)+(s.rk.k||0)).toLocaleString()+'</b></div></div></div></div>'+
+   '<div class="tg-lr"><span class="tg-sg"><button type="button" data-tq="sk"'+(TQ==='sk'?' class="on"':'')+'>Skirmish</button><button type="button" data-tq="rk"'+(TQ==='rk'?' class="on"':'')+'>Ranked</button></span>'+
+     '<span class="tg-v"><b>'+q.w+'</b> W</span><span class="tg-v"><b>'+q.l+'</b> L</span><span class="tg-v"><b>'+wr+'</b></span><span class="tg-v k"><b>'+(q.k||0).toLocaleString()+'</b> kills</span></div>'+
+   '<div class="tg-foot"><button type="button" class="tg-btn ghost" data-tgflip="1">↻ '+MNAME[mode]+' stats</button><div>'+acts+'<button type="button" class="tg-btn" data-tgc="1">Close</button></div></div></div>'+
+   '<div class="tg-b"><div class="tg-bh"><div class="tg-av" style="'+av+'"></div><div><div class="tg-rk'+(p.tier>0?' t'+p.tier:'')+'" style="font-size:16px">'+E(p.title)+'</div><div class="tg-nm">'+E(p.name)+(p.me?' (You)':'')+'</div><div class="md">'+MNAME[mode]+' stats</div></div></div>'+
+     '<div class="tg-ms"><div><b>'+M.w+'</b><span>Wins</span></div><div><b>'+M.l+'</b><span>Losses</span></div><div><b>'+mwr+'</b><span>Win Rate</span></div><div><b>'+M.h+'</b><span>Hosted</span></div><div><b>'+M.j+'</b><span>Joined</span></div><div><b>'+M.m+'</b><span>Matches</span></div></div>'+
+     '<div class="tg-blank"></div><div class="tg-foot"><button type="button" class="tg-btn ghost" data-tgflip="1">↻ Flip back</button><div>'+acts+'<button type="button" class="tg-btn" data-tgc="1">Close</button></div></div></div></div></div>';
+  OV.hidden=false;}
+window.tgOpen=function(p,o){if(!ON)return;o=o||{};if(!p||p.me)p=meP();if(!p.st)p=Object.assign({},p,{st:fakeStats(p.name)});CUR=p;ACT=o.actions||[];TQ='sk';ov().innerHTML='';draw();};
+function confirmPop(t,sub,ok,f){ov().innerHTML='<div class="tg-pop"><h3>'+E(t).toUpperCase()+'</h3><div class="tg-hint">'+sub+'</div><div class="tg-foot"><div><button type="button" class="tg-btn ghost" data-tgc="1">Cancel</button><button type="button" class="tg-btn red" data-tgok="1">'+E(ok)+'</button></div></div></div>';OV._ok=f;OV.hidden=false;}
+function bgView(k){const on=k===myBg();ov().innerHTML='<div class="tg-pop tg-big"><div class="tg-bigi" style="background-image:'+bgUrl(k)+'"></div><div class="tg-foot"><button type="button" class="tg-btn ghost" data-tgc="1">Close</button><div>'+(on?'<button type="button" class="tg-btn" disabled>In use</button>':'<button type="button" class="tg-btn red" data-tguse="'+k+'">Use</button>')+'</div></div></div>';OV.hidden=false;}
+let TT=null;function toast(h){if(!TT){TT=D.createElement('div');TT.className='tg-toasts';D.body.appendChild(TT);}const t=D.createElement('div');t.className='tg-toast';t.innerHTML=h;TT.appendChild(t);while(TT.children.length>3)TT.firstChild.remove();setTimeout(()=>t.remove(),3400);}
+function tgRefresh(){try{hmRoomUI();}catch(e){}try{hmArmRender();}catch(e){}}
+/* ---------- friend helpers (sample server) ---------- */
+const API=()=>window.SXAPI;
+function friendOf(n){try{return API().friends().find(f=>f.name===n)||null;}catch(e){return null;}}
+function addFriend(p){const A=API();if(!A)return;A.send({name:p.name,av:p.av,title:p.title,tier:0,w:0,l:0});toast('Friend request sent to <b>'+E(p.name)+'</b>.');try{hmRoomUI();}catch(e){}}
+function oppActions(p){if(!FULL())return[];const fr=friendOf(p.name);if(fr)return[{l:'Your friend',off:1}];if(API()&&API().isPending(p.name))return[{l:'Request sent',off:1}];return[{l:'+ Add Friend',red:1,f:()=>addFriend(p)}];}
+/* ---------- room ---------- */
+NET.kicked=NET.kicked||[];const INV={};
+function isCustom(){return !NET.quick&&!!$$('hmRoom')&&!$$('hmRoom').hidden;}
+function setMode(k){if(NET.role!=='host')return;if(k==='council'){window.WG_ON=false;}else{window.WG_ON=true;window.WG_MODE=k;}
+  NET.meReady=false;try{if(NET.conn&&NET.conn.open){NET.conn.send({t:'wgm',m:k});NET.conn.send({t:'ready',v:false,n:HM.name,a:AVS.me,tl:ttCur()});}}catch(e){}
+  try{hmRoomUI();}catch(e){}toast('Game changed to <b>'+MNAME[k]+'</b>.'+(NET.conn&&NET.conn.open?' Both players press Start again.':''));}
+function roomExtras(){const R=$$('hmRoom');if(!R||R.hidden)return;const host=NET.role==='host',has=!!(NET.conn&&NET.conn.open),q=!!NET.quick,full=FULL();
+  // title art + switch
+  const T=R.querySelector('.hm-rttl'),H=$$('hmRoomH'),mode=roomMode(),M=MODES.find(m=>m[0]===mode)||MODES[0];
+  if(T&&H){T.classList.add('tg-art');T.style.setProperty('--tgart','url('+M[2]+')');T.style.setProperty('--tgay',M[3]);
+    const sw=host&&!q&&full;T.classList.toggle('tg-sw',sw);
+    if(sw&&!H.querySelector('.tg-car')){const c=D.createElement('span');c.className='tg-car';c.textContent='▾';H.appendChild(c);}
+    if(!sw){const c=H.querySelector('.tg-car');if(c)c.remove();T.classList.remove('open');const l=T.querySelector('.tg-ml');if(l)l.remove();}
+    if(!T._tg){T._tg=1;T.addEventListener('click',e=>{if(!T.classList.contains('tg-sw'))return;const b=e.target.closest('[data-tgm]');
+      if(b){T.classList.remove('open');const l=T.querySelector('.tg-ml');if(l)l.remove();if(b.dataset.tgm!==roomMode())setMode(b.dataset.tgm);return;}
+      const open=!T.classList.contains('open');T.classList.toggle('open',open);let l=T.querySelector('.tg-ml');if(l)l.remove();
+      if(open){l=D.createElement('div');l.className='tg-ml';l.innerHTML=MODES.map(m=>'<button type="button" data-tgm="'+m[0]+'"'+(m[0]===roomMode()?' class="cur"':'')+' style="--tgart:url('+m[2]+');--tgay:'+m[3]+'">'+m[1]+(m[0]===roomMode()?'<span class="tick">✓</span>':'')+'</button>').join('');T.appendChild(l);}});}}
+  if(host&&!q&&full){const pt=$$('hmPrivTxt');if(pt&&!NET.pub)pt.textContent='Private — only players with the code or an invite can join';}
+  // backgrounds behind avatars
+  [['hmP1',myBg()],['hmP2',has?((NET.oppTG&&NET.oppTG.bg)||'plain'):'plain']].forEach(([id,bg])=>{const c=$$(id);if(!c)return;let d=c.querySelector('.tg-pbg');if(!d){d=D.createElement('div');d.className='tg-pbg';c.insertBefore(d,c.firstChild);}
+    const u=bgUrl(bg);if(d._u!==u){d._u=u;d.style.backgroundImage=u;}d.hidden=u==='none';});
+  // kick + add friend on the opponent card
+  const P2=$$('hmP2');if(P2){let k=P2.querySelector('.tg-kick');const showK=host&&has&&!q;
+    if(showK&&!k){k=D.createElement('button');k.type='button';k.className='tg-kick';k.textContent='✕ Kick';k.title='Remove from room';k.onclick=e=>{e.stopPropagation();kickAsk();};P2.appendChild(k);}
+    if(!showK&&k)k.remove();
+    let a=P2.querySelector('.tg-addf');const nm=NET.oppName,showA=has&&full&&!q&&nm&&!friendOf(nm);
+    if(showA){if(!a){a=D.createElement('button');a.type='button';a.className='tg-addf';a.onclick=e=>{e.stopPropagation();addFriend(oppP());};P2.appendChild(a);}
+      const pend=API()&&API().isPending(nm);a.textContent=pend?'Request sent':'+ Add Friend';a.disabled=!!pend;}else if(a)a.remove();}
+  // friends strip (host, custom room, full game)
+  let S=$$('tgStrip');const showS=host&&!q&&full&&API();
+  if(!showS){if(S)S.remove();return;}
+  if(!S){S=D.createElement('div');S.id='tgStrip';const pp=R.querySelector('.hm-plpanel');pp.parentNode.insertBefore(S,pp.nextSibling);
+    S.addEventListener('click',e=>{const b=e.target.closest('[data-inv]'),i=e.target.closest('[data-tgf]');
+      if(b&&!b.disabled){invite(b.dataset.inv);return;}if(i){const f=friendOf(i.dataset.tgf);if(f)tgOpen({...f,status:f.st},{actions:[]});}});}
+  const on=API().friends().filter(f=>f.st==='on'),sig=on.map(f=>f.name+(INV[f.name]||'')).join(',')+'|'+has;
+  if(S._sig!==sig){S._sig=sig;S.innerHTML='<div class="lab"><span>FRIENDS ONLINE — '+on.length+'</span><span class="sm">sample friends · invites need the server</span></div><div class="row">'+
+    (on.length?on.map(f=>'<div class="tgc'+(INV[f.name]?' inv':'')+'"><img src="av/'+E(f.av)+'.webp" alt="" data-tgf="'+E(f.name)+'"><span>'+E(f.name)+'</span>'+(has?'':INV[f.name]?'<button type="button" disabled>Invited</button>':'<button type="button" data-inv="'+E(f.name)+'">Invite</button>')+'</div>').join(''):'<span class="sm">No friends online.</span>')+'</div>';}}
+function invite(n){INV[n]=1;NET.kicked=NET.kicked.filter(k=>k!==n);toast('Invite sent to <b>'+E(n)+'</b>. <i>(sample — real invites need the server)</i>');roomExtras();setTimeout(()=>{delete INV[n];roomExtras();},30000);}
+function kickAsk(){const n=NET.oppName||'this player';confirmPop('Kick '+n+'?','They go back to the menu and can’t rejoin this room. The seat opens for someone else.','Kick',kick);}
+function kick(){const c=NET.conn;if(!c)return;const n=NET.oppName;if(n&&NET.kicked.indexOf(n)<0)NET.kicked.push(n);NET.conn=null;NET.meReady=NET.themReady=false;NET.oppTG=null;
+  try{c.send({t:'kick'});}catch(e){}setTimeout(()=>{try{c.close();}catch(e){}},200);try{hmRoomUI();hmNetStat((n||'The player')+' was removed. The room is open again.','ok');}catch(e){}toast('<b>'+E(n||'The player')+'</b> was removed from the room.');}
+function summary(){const s=myStats();return {sk:s.sk,rk:s.rk,def:s.def,streak:s.streak,suit:s.suit,hero:s.hero,bg:s.bg,modes:s.modes};}
+/* ---------- install ---------- */
+function install(){
+  {const _w=netWire;netWire=function(c){const r=_w.apply(this,arguments);NET.oppTG=null;
+    c.on('data',m=>{if(!m||typeof m!=='object')return;
+      if(m.t==='tg'){NET.oppTG=m.d&&typeof m.d==='object'?m.d:null;try{hmRoomUI();}catch(e){}}
+      else if(m.t==='wgm'&&NET.role!=='host'){const k=String(m.m||'council');if(k==='council')window.WG_ON=false;else{window.WG_ON=true;window.WG_MODE=k;}NET.meReady=false;try{hmRoomUI();}catch(e){}toast('The host changed the game to <b>'+(MNAME[k]||k)+'</b>.');}
+      else if(m.t==='kick'&&NET.role!=='host'){NET.conn=null;try{netDrop();}catch(e){}try{hmShow('hmRoom',false);}catch(e){}try{hmNotice(m.again?'You were removed from this room and can’t rejoin it.':'The host removed you from the room.');}catch(e){}}});
+    try{c.send({t:'tg',d:summary()});}catch(e){}
+    if(NET.role==='host'){if(!NET.quick)try{c.send({t:'wgm',m:roomMode()});}catch(e){}
+      if(NET.oppName&&NET.kicked.indexOf(NET.oppName)>=0){const n=NET.oppName;NET.conn=null;try{c.send({t:'kick',again:1});}catch(e){}setTimeout(()=>{try{c.close();}catch(e){}},200);setTimeout(()=>{try{hmRoomUI();hmNetStat(n+' was kicked and can’t rejoin this room.','bad');}catch(e){}},50);}}
+    return r;};}
+  {const _ru=hmRoomUI;hmRoomUI=function(){const r=_ru.apply(this,arguments);try{roomExtras();}catch(e){}return r;};}
+  {const _sp=hmSetPublic;hmSetPublic=function(v){if(v===false)NET.kicked=[];return _sp.apply(this,arguments);};}
+  {const _hr=hmHostRoom;hmHostRoom=function(){NET.kicked=[];return _hr.apply(this,arguments);};}
+  setInterval(()=>{try{if(isCustom())roomExtras();}catch(e){}},1000);
+  /* hosted / joined in saved results */
+  {const _pr=pfRecord;pfRecord=function(){const a=$$('blAI'),b=a&&a.querySelector('.tg-badd');if(b)b.remove();
+    let n0=0,w0=0;try{n0=pfLoad().matches.length;}catch(e){}try{w0=((JSON.parse(localStorage.getItem('hm_wargames_v1')||'null')||{}).matches||[]).length;}catch(e){}
+    const r=_pr.apply(this,arguments);const role=(typeof NET!=='undefined'&&NET.online)?NET.role==='host':null;
+    if(role!==null){try{const p=pfLoad();if(p.matches.length>n0){p.matches[p.matches.length-1].host=role;pfSave(p);}}catch(e){}
+      try{const v=JSON.parse(localStorage.getItem('hm_wargames_v1')||'null');if(v&&v.matches&&v.matches.length>w0){v.matches[v.matches.length-1].host=role;localStorage.setItem('hm_wargames_v1',JSON.stringify(v));}}catch(e){}}
+    if(b&&a){const h=a.querySelector('h3');if(h)h.appendChild(b);}return r;};}
+  /* Battle Report: Add Friend + avatars open Tiger Tallies */
+  {const _sb=showBattleLog;showBattleLog=function(){const r=_sb.apply(this,arguments);try{const a=$$('blAI'),h=a&&a.querySelector('h3');
+      if(h&&!HM.replay&&FULL()&&((NET&&NET.online)||HM.bot)&&!h.querySelector('.tg-badd')){const p=oppP(),fr=friendOf(p.name),pend=API()&&API().isPending(p.name);
+        const b=D.createElement('button');b.type='button';b.className='tg-badd';b.textContent=fr?'Friends ✓':pend?'Request sent':'+ Add Friend';b.disabled=!!(fr||pend);
+        b.onclick=()=>{addFriend(p);b.textContent='Request sent';b.disabled=true;};h.appendChild(b);}}catch(e){}return r;};}
+  D.addEventListener('click',e=>{const t=e.target;if(!ON||!t.closest)return;
+    if(t.closest('#hmP1a')){tgOpen(meP());return;}
+    if(t.closest('#hmP2a')){if(NET.conn&&NET.conn.open){const p=oppP();tgOpen(p,{actions:oppActions(p)});}return;}
+    if(!HM.replay&&t.closest('#blPlayer h3 img')){tgOpen(meP());return;}
+    if(!HM.replay&&t.closest('#blAI h3 img')&&((NET&&NET.online)||HM.bot)){const p=oppP();tgOpen(p,{actions:oppActions(p)});return;}});
+}
+/* ---------- menu (shadow root): Profile avatar → Tiger Tally; Armory → Backgrounds ---------- */
+const SRCSS=`.tg-bgh{margin:4px 0 10px}.tg-bgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.tg-bgt{all:unset;cursor:pointer;aspect-ratio:4/3;border-radius:10px;background:#f3e6cc center/cover no-repeat;box-shadow:0 1px 4px rgba(60,40,20,.18);display:grid;place-items:center;transition:transform .15s}
+.tg-bgt:hover{transform:translateY(-2px)}.tg-bgt.on{box-shadow:0 0 0 3px #9b3324,0 2px 10px rgba(155,51,36,.3)}
+.tg-bgt img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#f7efdf}
+.tg-bgf{grid-column:1/-1;text-align:center;color:#6a5236;font-style:italic}`;
+function menuInit(R){const st=D.createElement('style');st.textContent=SRCSS;R.appendChild(st);
+  const b=R.getElementById('pfAvBtn');if(b){b.removeAttribute('onclick');b.setAttribute('aria-label','Your Tiger Tally');b.onclick=e=>{e.preventDefault();tgOpen(meP());};const ed=b.querySelector('.pa-edit');if(ed)ed.style.display='none';}
+  {const _ar=hmArmRender;hmArmRender=function(){const want=HM.armTab==='backgrounds';if(want)HM.armTab='titles';const r=_ar.apply(this,arguments);if(want)HM.armTab='backgrounds';
+    try{const box=R.getElementById('pfArmory');if(!box||box.hidden||HM.pfMain==='missions')return r;const sub=box.querySelector('.arm-sub');if(!sub)return r;
+      const btns=[...sub.querySelectorAll('.arm-st')],avB=btns.find(x=>/Avatars/.test(x.textContent));
+      if(!sub.querySelector('[data-tgbg]')){const nb=D.createElement('button');nb.type='button';nb.className='arm-st';nb.dataset.tgbg='1';nb.textContent='Backgrounds';nb.onclick=()=>hmArmTab('backgrounds');if(avB)avB.after(nb);else sub.appendChild(nb);}
+      if(want){sub.querySelectorAll('.arm-st').forEach(x=>x.classList.toggle('on',!!x.dataset.tgbg));let n=sub.nextSibling;while(n){const k=n.nextSibling;n.remove();n=k;}
+        const full=FULL(),cur=myBg(),list=full?['plain'].concat(BGS):['plain'],av=(window.AVS&&AVS.me)||'foot_soldier',w=D.createElement('div');
+        w.innerHTML='<div class="arm-h tg-bgh">Your Backgrounds<i>Shown behind your avatar on your Tiger Tally and in the War Council room</i></div><div class="tg-bgg">'+
+          list.map(k=>'<button type="button" class="tg-bgt'+(k===cur?' on':'')+'" data-tgb="'+k+'" style="background-image:'+bgUrl(k)+'"><img src="av/'+E(av)+'.webp" alt=""></button>').join('')+
+          (full?'':'<div class="tg-bgf">Unlock the full game to choose a background.</div>')+'</div>';
+        w.addEventListener('click',e=>{const x=e.target.closest('[data-tgb]');if(x)bgView(x.dataset.tgb);});box.appendChild(w);}}catch(e){}return r;};}
+}
+let tries=0;const iv=setInterval(()=>{tries++;try{const R=hmSR();if(!R){if(tries>100)clearInterval(iv);return;}
+  const lb=R.querySelector('.nav-tab[data-screen="leaderboard"]');clearInterval(iv);if(!lb||lb.hidden)return;   // itch: off
+  ON=true;install();menuInit(R);}catch(e){clearInterval(iv);}},150);
 })();
 </script>
 

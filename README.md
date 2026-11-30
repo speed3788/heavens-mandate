@@ -2,7 +2,7 @@
 
 A browser lane battler. Build hands of cards to 21, form Synergies, and send your army across the bridge.
 
-**Build 13.27**: a preview of the Leaderboard and Friends list with sample players, plus War Games: three modes, a new Play page and a sleepy Huanglong (see Changes below).
+**Build 13.28**: Tiger Tally player cards, player backgrounds, friends and game switching in hosted rooms, plus the Leaderboard and Friends preview (see Changes below).
 
 ## Play
 
@@ -128,6 +128,7 @@ Local testing: add `?net=local` to the URL and open two tabs of the same browser
 - **13.25:** Fortune cards retuned: longer timers (30 s), bigger ranges (Free Cards, Bust Shield, Scattered Cards, Price Hike, Burned Slot), and Dragon's Favor sends a 100, 200 or 300 damage dragon. Repair is gone. The fortune bar now keeps its leftovers for the next card.
 - **13.26:** Clash of Dragons: when you send a wave with no Synergy, your Huanglong sometimes curls up for a nap by your fortress (once per no-Synergy streak, just for looks).
 - **13.27:** **preview of the Leaderboard and Friends list, filled with sample players** (no real accounts yet — tell us what you think). Leaderboard: Skirmish (Fewest Waves, Highest DPS), Ranked (coming soon) and War Games (Clash of Dragons, Scholars, Fortune), weekly and monthly, Global or Friends, with monthly reward titles and a #1 avatar for each board. Friends: a Friends tab on your Profile and a friends button in the top bar — add friends by name, friend code or from recent opponents, see who's online, invite, remove or block. A switch shows the full-game view or the guest view.
+- **13.28:** **Tiger Tally** — tap any player's avatar (in a room, on the Battle Report, the Leaderboard, the Friends list, or your own on the Profile) to see their player card: title, favorite suit, players defeated, enemy units killed, Heroes Awakened, win streak, and Skirmish / Ranked wins, losses and win rate; flip it for the current game mode's stats. **Backgrounds**: a new Armory tab (Titles › Avatars › Backgrounds › Taunts) with 5 ink-wash scenes shown behind your avatar on your Tiger Tally and your room card (full game only). **Hosted rooms**: change game from the room title (War Council, Clash of Dragons, Scholars, Fortune) without leaving, a row of online friends to invite (sample friends for now), ✕ Kick (a kicked player can't come back unless you make a new code or invite them), and + Add Friend on the other player's card and on the Battle Report.
 - **13.7:** the Rank page is now called **Leaderboard**; it just says "Coming Soon" (no box), right under the banner. On Profile, the Unranked tab is now **Skirmish** and the GUEST tag under your name is gone. The Ranked card on the Play page no longer has a Coming Soon label (it still can't be tapped yet).
 - **Pause** against the computer (Options), and a **Computer** tab on your Profile with Easy / Normal / Hard / Expert records.
 - **Locked content:** secret Synergies and late-match timeline entries unlock only by playing.
