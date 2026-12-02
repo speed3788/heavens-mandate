@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Heaven's Mandate · Build 13.28</title>
+<title>Heaven's Mandate · Build 13.30</title>
 <script>/* 12.5: when the battle is turned sideways (html.hm-rot) the page is rotated 90°; these map screen positions back */
 var HMROT=false;
 var SONG_TITLE={
@@ -991,7 +991,7 @@ html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden;touch-action:n
 
   <div id="titlebar">
     <div class="ttl">HEAVEN'S MANDATE: TACTICS</div>
-    <div class="sub">Build #13.28</div>
+    <div class="sub">Build #13.30</div>
   </div>
   <div id="topRight">
     <span id="waves" title="Soldiers on the bridge: enemy | yours"><b class="uc-e">0</b><i class="uc-sep">|</i><b class="uc-p">0</b></span>
@@ -3015,7 +3015,7 @@ $('reset').addEventListener('click',e=>{
   say('Match starting in '+PREMATCH_SECS+' seconds...','warn');setTimeout(()=>{try{if(HM.inGame&&!S.tut)say('Three rerolls are yours \u2014 use them wisely.');}catch(e){}},2600);raf=requestAnimationFrame(loop);e.currentTarget.blur();
 });
 document.addEventListener('contextmenu',e=>e.preventDefault());
-function fit(){const _w=HMROT?window.innerHeight:window.innerWidth,_h=HMROT?window.innerWidth:window.innerHeight;scale=Math.min(_w/1000,_h/460);try{const ba=document.querySelector('#stage .bridge-art'),br=document.getElementById('bridge');if(ba&&br){ba.style.top=br.offsetTop+'px';ba.style.height=br.offsetHeight+'px';const z=getComputedStyle(br).zIndex;ba.style.zIndex=z==='auto'?0:z;}}catch(e){}stage.style.setProperty('--s',scale);}
+function fit(){const _w=HMROT?window.innerHeight:window.innerWidth,_h=HMROT?window.innerWidth:window.innerHeight;scale=Math.min(_w/1000,_h/(window.hmStageH?hmStageH(_w,_h):460));try{const ba=document.querySelector('#stage .bridge-art'),br=document.getElementById('bridge');if(ba&&br){ba.style.top=br.offsetTop+'px';ba.style.height=br.offsetHeight+'px';const z=getComputedStyle(br).zIndex;ba.style.zIndex=z==='auto'?0:z;}}catch(e){}stage.style.setProperty('--s',scale);}
 window.addEventListener('resize',fit);
 // TEMP: tower range overlay toggle
 let activeRangeEl=null,activeRangeSrc=null;
@@ -6136,7 +6136,7 @@ html, .hm-body {
             <div class="settings-row-left">
               <div class="settings-row-label">Build Version</div>
             </div>
-            <span class="settings-row-value">#13.28 · Prototype</span>
+            <span class="settings-row-value">#13.30 · Prototype</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -8514,7 +8514,7 @@ function botAuto(){let ms=[];try{ms=pfLoad().matches.filter(m=>m.mode==='skirmis
 function botMake(lv){const av=BOT_AV[0|Math.random()*BOT_AV.length];
   const syn=Object.keys(SYN_AV).find(k=>SYN_AV[k]===av);
   const pool=TN_LIST.filter(t=>!t.syn||t.syn===syn).map(t=>t.id);
-  return {lv,name:'Guest'+(1000+(0|Math.random()*9000)),av,tl:BOT_LV[lv].tl,pool,last:0};}
+  return {lv,name:(window.hmBotName?hmBotName():'Guest'+(1000+(0|Math.random()*9000))),av,tl:BOT_LV[lv].tl,pool,last:0};}
 function botTaunt(p,delay){const b=HM.bot;if(!b||Math.random()>p)return;
   setTimeout(()=>{if(!S||!S.running||HM.bot!==b)return;const now=performance.now();if(now-b.last<8000)return;b.last=now;
     hmTauntGot(b.pool[0|Math.random()*b.pool.length]);},delay||0);}
@@ -9585,7 +9585,8 @@ const SXCSS=`
 .sx-rk{font:700 16px 'Cinzel',serif;color:var(--si2);text-align:right}.sx-row.top .sx-rk{color:var(--sr)}
 .sx-row .sx-av{width:42px;height:42px}
 .sx-who{min-width:0}
-.sx-rv{font:700 16px 'Cinzel',serif;text-align:right;white-space:nowrap}.sx-rv small{display:block;font:400 15px 'Crimson Pro',serif;color:var(--si2)}
+.sx-rv{font:700 16px 'Cinzel',serif;text-align:right;white-space:nowrap}.sx-tm{font:600 15px 'Crimson Pro',serif;color:var(--si2)}
+.sx-rv small{display:block;font:400 15px 'Crimson Pro',serif;color:var(--si2)}
 .sx-row.me{background:#f1d9b8;border-top:2px solid var(--sr)}
 .sx-you{color:var(--sr);font-weight:700}
 .sx-sep{padding:3px 14px;font:700 15px 'Cinzel',serif;letter-spacing:.08em;color:var(--si2);background:#ead9b9}
@@ -9682,10 +9683,10 @@ const LAD={'sk-waves':['Scout','Outrider','Marshal','雷公'],'sk-dps':['Warrior
 const MEAN={'雷公':'Thunder God','蚩尤':'God of War','龍王':'Dragon King','臥龍':'Sleeping Dragon','財神':'God of Wealth'};
 const R1AV={'sk-waves':'lb_leigong','sk-dps':'lb_chiyou','wg-clash':'lb_longwang','wg-sch':'lb_wolong','wg-fort':'lb_caishen'};
 const BNAME={'sk-waves':'Fewest Waves','sk-dps':'Highest DPS','wg-clash':'Clash of Dragons','wg-sch':'Scholars','wg-fort':'Fortune'};
-const GRP=['#101+','#11 – #100','#2 – #10','#1'],MONTHS=['Sep 2026','Oct 2026','Nov 2026'];
+const GRP=['#101+','#11 – #100','#4 – #10','#1 – #3'],mmss=v=>Math.floor(v/60)+':'+String(Math.round(v)%60).padStart(2,'0'),MONTHS=['Sep 2026','Oct 2026','Nov 2026'];
 const BOARDS={
- 'sk-waves':{rule:'Fewest waves sent to win one match.',low:1,int:1,gen:()=>5+Math.pow(rnd(),.45)*15,fmt:v=>Math.round(v)+' waves',me:9},
- 'sk-dps':{rule:'Highest total DPS across one winning match.',gen:()=>300+rnd()*2600,fmt:v=>Math.round(v).toLocaleString()+' DPS',me:640},
+ 'sk-waves':{rule:'Fewest waves sent to win one match. Ties go to the faster match.',low:1,int:1,gen:()=>5+Math.pow(rnd(),.45)*15,fmt:v=>Math.round(v)+' waves',me:9},
+ 'sk-dps':{rule:'Highest total DPS across one winning match. Ties go to the faster match.',gen:()=>300+rnd()*2600,fmt:v=>Math.round(v).toLocaleString()+' DPS',me:640},
  'wg-clash':{rule:'Most dragons sent in one match (win or loss).',int:1,gen:()=>4+Math.pow(rnd(),1.3)*30,fmt:v=>Math.round(v)+' dragons',me:11},
  'wg-sch':{rule:'Highest total damage in one winning match.',gen:()=>1500+rnd()*9000,fmt:v=>Math.round(v).toLocaleString()+' damage',me:3120},
  'wg-fort':{rule:'Fastest winning match.',low:1,gen:()=>240+rnd()*600,fmt:v=>{v=Math.round(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');},me:612}};
@@ -9696,7 +9697,7 @@ const PL=[],used=new Set();
 while(PL.length<160){let n=N1[(rnd()*N1.length)|0]+N2[(rnd()*N2.length)|0];if(rnd()<.45)n+=((rnd()*99)|0);if(used.has(n))continue;used.add(n);
   let av=AVP[(rnd()*AVP.length)|0],title=TT0[(rnd()*4)|0],tier=-1,src=null;
   if(rnd()<.6){const bk=Object.keys(LAD)[(rnd()*5)|0],x=rnd();tier=x<.5?0:x<.8?1:x<.94?2:3;title=LAD[bk][tier];src={b:bk,m:MONTHS[(rnd()*3)|0]};if(tier===3&&rnd()<.7)av=R1AV[bk];}
-  PL.push({name:n,av,title,tier,src,w:10+((rnd()*240)|0),l:5+((rnd()*200)|0),code:'HM-'+(1000+((rnd()*8999)|0)).toString(36).toUpperCase()});}
+  PL.push({name:n,av,title,tier,src,w:10+((rnd()*240)|0),l:5+((rnd()*200)|0),code:'HM-'+(46656+((rnd()*1632959)|0)).toString(36).toUpperCase()});}
 const DAYS=['Nov 24','Nov 25','Nov 26','Nov 27','Nov 28','Nov 29','Nov 30'];
 const DB={friends:PL.slice(0,12).map((p,i)=>({...p,st:i<3?'on':i<5?'bat':'off',seen:['5m','40m','2h','yesterday','3 days'][i%5],mode:MODES[i%4]})),
   reqIn:PL.slice(12,14),reqOut:PL.slice(14,15),blocked:[],
@@ -9705,7 +9706,8 @@ const SXAPI={
   me:()=>{let av='foot_soldier',title='Peasant';try{av=AVS.me||av;}catch(e){}try{title=ttName(ttCur());}catch(e){}let nm='You';try{nm=HM.name||nm;}catch(e){}return{name:nm,av,title,tier:-1,w:0,l:0,me:true};},
   board:(id,period,filter)=>{seed=[...id+period].reduce((a,c)=>a+c.charCodeAt(0)*31,11);const B=BOARDS[id];
     let rows=PL.map(p=>{const di=(rnd()*7)|0;let v=B.gen();if(period==='month')v=B.low?v*.92:v*1.08;if(B.int)v=Math.round(v);return{...p,v,di,d:DAYS[di]};});
-    rows.sort((a,b)=>(B.low?a.v-b.v:b.v-a.v)||a.di-b.di);
+    rows.forEach(r=>{r.t=240+((r.name.length*37+r.di*53+Math.round(r.v))%420);});
+    rows.sort((a,b)=>(B.low?a.v-b.v:b.v-a.v)||(id.slice(0,3)==='sk-'?a.t-b.t:0)||a.di-b.di);   // Skirmish ties: fastest match; others: first set
     if(filter==='friends'){const F=new Set(DB.friends.map(f=>f.name));rows=rows.filter(r=>F.has(r.name));}return rows;},
   friends:()=>DB.friends,requests:()=>({in:DB.reqIn,out:DB.reqOut}),recent:()=>DB.recent,blocked:()=>DB.blocked,
   search:q=>PL.filter(p=>q&&p.name.toLowerCase().includes(q.toLowerCase())).slice(0,6),
@@ -9731,27 +9733,27 @@ const avH=(p,st,cls)=>'<div class="sx-av'+(cls?' '+cls:'')+'" data-card="'+esc(p
 const stTxt=f=>f.st==='on'?'<span class="sx-st on">● Online</span>':f.st==='bat'?'<span class="sx-st bat">⚔ In Battle · '+f.mode+'</span>':'<span class="sx-st">Offline · last seen '+f.seen+' ago</span>';
 const prevBar=()=>'<div class="sx-prev"><span class="sx-tag">SAMPLE DATA</span><span>Preview — these players aren’t real yet. View as:</span><span class="sx-seg" data-prev="1"><button data-v="full"'+(SX.full?' class="on"':'')+'>Full game</button><button data-v="guest"'+(!SX.full?' class="on"':'')+'>Guest</button></span></div>';
 const lockSvg='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b8892d" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="1.6"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#b8892d"/></svg>';
-function lbDraw(){const el=q('#sxLb');if(!el)return;const S=SX.lb;let h=prevBar();
+function lbDraw(){const TM=r=>(SX.lb.tab==='skirmish'&&r&&r.t?' <span class="sx-tm">· '+mmss(r.t)+'</span>':'');const el=q('#sxLb');if(!el)return;const S=SX.lb;let h=prevBar();
   h+='<div class="sx-tabs" data-lbt="1">'+[['skirmish','Skirmish'],['ranked','Ranked'],['wargames','War Games']].map(t=>'<button data-v="'+t[0]+'"'+(S.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>';
   if(S.tab==='ranked'){el.innerHTML=h+'<div class="sx-soon">'+lockSvg+'<h2>COMING SOON</h2><p>The Ranked leaderboard opens with Ranked battles.</p></div>';return;}
   const opts=S.tab==='skirmish'?['sk-waves','sk-dps']:['wg-clash','wg-sch','wg-fort'],cur=S.tab==='skirmish'?S.sk:S.wg,B=BOARDS[cur];
   let rows=SXAPI.board(cur,S.period,S.filter);const me=SXAPI.me();
-  if(SX.full&&S.filter==='friends'){rows=rows.concat([{...me,v:B.me,d:'Nov 29',di:5}]);rows.sort((a,b)=>(B.low?a.v-b.v:b.v-a.v)||a.di-b.di);}
+  if(SX.full&&S.filter==='friends'){rows=rows.concat([{...me,v:B.me,d:'Nov 29',di:5,t:422}]);rows.sort((a,b)=>(B.low?a.v-b.v:b.v-a.v)||(cur.slice(0,3)==='sk-'?a.t-b.t:0)||a.di-b.di);}
   const top=rows.slice(0,100);SX.lbRows=top;SX.lbB=cur;
   h+='<div class="sx-ctrl"><div class="sx-pills" data-board="1">'+opts.map(o=>'<button data-v="'+o+'"'+(o===cur?' class="on"':'')+'>'+BNAME[o]+'</button>').join('')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+
     '<span class="sx-seg" data-per="1"><button data-v="week"'+(S.period==='week'?' class="on"':'')+'>Weekly</button><button data-v="month"'+(S.period==='month'?' class="on"':'')+'>Monthly</button></span>'+
     '<span class="sx-seg" data-fil="1"><button data-v="global"'+(S.filter==='global'?' class="on"':'')+'>Global</button><button data-v="friends"'+(S.filter==='friends'?' class="on"':'')+'>Friends</button></span></div></div>';
   h+='<div class="sx-info"><i>'+B.rule+'</i><b>'+(S.period==='week'?'Resets every Monday':'Resets on the 1st of each month')+'</b><span>'+(S.period==='week'?'Weekly board · bragging rights only':'Monthly board · rewards below')+'</span></div>';
   if(!top.length)h+='<div class="sx-list"><div class="sx-empty">'+(SX.full?'None of your friends have a record here yet.':'Unlock the full game to add friends.')+'</div></div>';
-  else{h+='<div class="sx-pod">'+[1,0,2].map(i=>{const r=top[i];if(!r)return '<div></div>';return '<div class="sx-pd r'+(i+1)+'" data-i="'+i+'"><div class="sx-md sx-g'+(i+1)+'">'+(i+1)+'</div><div class="sx-av" style="'+av(r.av)+'"></div>'+ttl(r)+'<div class="sx-nm">'+esc(r.name)+(r.me?' <span class="sx-you">(You)</span>':'')+'</div><div class="sx-val">'+B.fmt(r.v)+'</div></div>';}).join('')+'</div>';
-    h+='<div class="sx-list"><div class="sx-scroll">'+top.slice(3).map((r,k)=>{const i=k+3;return (i===10?'<div class="sx-sep">#11 – #100</div>':'')+'<div class="sx-row'+(i<10?' top':'')+(r.me?' me':'')+'" data-i="'+i+'"><div class="sx-rk">#'+(i+1)+'</div><div class="sx-av" style="'+av(r.av)+'"></div><div class="sx-who">'+ttl(r)+'<div class="sx-nm">'+esc(r.name)+(r.me?' <span class="sx-you">(You)</span>':'')+'</div></div><div class="sx-rv">'+B.fmt(r.v)+'<small>'+r.d+'</small></div></div>';}).join('')+'</div>';
+  else{h+='<div class="sx-pod">'+[1,0,2].map(i=>{const r=top[i];if(!r)return '<div></div>';return '<div class="sx-pd r'+(i+1)+'" data-i="'+i+'"><div class="sx-md sx-g'+(i+1)+'">'+(i+1)+'</div><div class="sx-av" style="'+av(r.av)+'"></div>'+ttl(r)+'<div class="sx-nm">'+esc(r.name)+(r.me?' <span class="sx-you">(You)</span>':'')+'</div><div class="sx-val">'+B.fmt(r.v)+TM(r)+'</div></div>';}).join('')+'</div>';
+    h+='<div class="sx-list"><div class="sx-scroll">'+top.slice(3).map((r,k)=>{const i=k+3;return (i===10?'<div class="sx-sep">#11 – #100</div>':'')+'<div class="sx-row'+(i<10?' top':'')+(r.me?' me':'')+'" data-i="'+i+'"><div class="sx-rk">#'+(i+1)+'</div><div class="sx-av" style="'+av(r.av)+'"></div><div class="sx-who">'+ttl(r)+'<div class="sx-nm">'+esc(r.name)+(r.me?' <span class="sx-you">(You)</span>':'')+'</div></div><div class="sx-rv">'+B.fmt(r.v)+TM(r)+'<small>'+r.d+'</small></div></div>';}).join('')+'</div>';
     if(!SX.full)h+='<div class="sx-join"><b>Unlock the full game</b> to put your name on the leaderboard.</div>';
-    else if(S.filter==='global')h+='<div class="sx-row me" data-me="1"><div class="sx-rk">#482</div><div class="sx-av" style="'+av(me.av)+'"></div><div class="sx-who">'+ttl(me)+'<div class="sx-nm">'+esc(me.name)+' <span class="sx-you">(You)</span></div></div><div class="sx-rv">'+B.fmt(B.me)+'<small>Nov 29</small></div></div>';
+    else if(S.filter==='global')h+='<div class="sx-row me" data-me="1"><div class="sx-rk">#482</div><div class="sx-av" style="'+av(me.av)+'"></div><div class="sx-who">'+ttl(me)+'<div class="sx-nm">'+esc(me.name)+' <span class="sx-you">(You)</span></div></div><div class="sx-rv">'+B.fmt(B.me)+TM({t:422})+'<small>Nov 29</small></div></div>';
     h+='</div>';}
   if(S.period==='month'){const L=LAD[cur];h+='<div class="sx-info"><b>MONTHLY REWARDS · '+BNAME[cur].toUpperCase()+'</b><span>titles are yours forever</span></div><div class="sx-rw">'+
-    '<div class="sx-rwb"><div class="sx-av" data-big="'+cur+'" title="View" style="'+av(R1AV[cur])+'"></div><div><div class="sx-k">#1 · avatar + title</div><div class="sx-cn">'+L[3]+'</div><div class="sx-st">'+MEAN[L[3]]+'</div></div></div>'+
+    '<div class="sx-rwb"><div class="sx-av" data-big="'+cur+'" title="View" style="'+av(R1AV[cur])+'"></div><div><div class="sx-k">#1 – #3 · avatar + title</div><div class="sx-cn">'+L[3]+'</div><div class="sx-st">'+MEAN[L[3]]+'</div></div></div>'+
     [2,1,0].map(t=>'<div class="sx-rwb"><div><div class="sx-k">'+GRP[t]+' · title</div><div class="sx-rt t'+t+'">'+L[t]+'</div></div></div>').join('')+'</div>';}
-  h+='<div class="sx-foot">Only players with the full game appear on the leaderboard. Matches against the computer count. Ties go to whoever set the record first.</div>';
+  h+='<div class="sx-foot">Only players with the full game appear on the leaderboard. Matches against the computer count. Skirmish ties go to the faster match; other ties go to whoever set the record first.</div>';
   el.innerHTML=h;}
 function frDraw(){const el=q('#pfFriends');if(!el)return;badge();
   if(!SX.full){el.innerHTML=prevBar()+'<div class="sx-soon">'+lockSvg+'<h2>FRIENDS</h2><p>Unlock the full game to add friends, see when they’re online and invite them to battle.</p></div>';return;}
@@ -9798,7 +9800,7 @@ function card(p,extra){if(!p)return;
    (p.src?'<div class="sx-mean">'+(MEAN[p.title]?'<b>'+p.title+'</b> · '+MEAN[p.title]+' · ':'')+'Monthly '+GRP[p.tier]+' · '+BNAME[p.src.b]+' · '+p.src.m+'</div>':'')+(fr?stTxt(fr):'')+'</div></div>'+
    (extra||'')+(p.me?'':'<div class="sx-stats"><div><b>'+p.w+'</b><span>Wins</span></div><div><b>'+p.l+'</b><span>Losses</span></div><div><b>'+wr+'%</b><span>Win Rate</span></div></div>')+
    '<div class="sx-pfoot">'+btns+'<button class="sx-btn" data-close="1">Close</button></div></div>');}
-function big(b){const L=LAD[b];pop('<div class="sx-big"><div class="sx-bimg" style="'+av(R1AV[b])+'"></div><div class="sx-k">Monthly #1 reward</div><div class="sx-cn">'+L[3]+'</div><div class="sx-rt">'+MEAN[L[3]]+'</div><div class="sx-hint" style="max-width:30ch">Avatar + title for the #1 player of '+BNAME[b]+' each month. Yours forever.</div><button class="sx-btn" data-close="1">Close</button></div>');}
+function big(b){const L=LAD[b];pop('<div class="sx-big"><div class="sx-bimg" style="'+av(R1AV[b])+'"></div><div class="sx-k">Monthly top 3 reward</div><div class="sx-cn">'+L[3]+'</div><div class="sx-rt">'+MEAN[L[3]]+'</div><div class="sx-hint" style="max-width:30ch">Avatar + title for the top 3 players of '+BNAME[b]+' each month. Yours forever.</div><button class="sx-btn" data-close="1">Close</button></div>');}
 function addPop(){pop('<div class="sx-pop"><h3>ADD FRIEND</h3><div class="sx-pills" data-am="1"><button data-v="name" class="on">Search name</button><button data-v="code">Friend code</button></div><input id="sxQ" placeholder="Type a player name…" autocomplete="off"><div class="sx-res-list" id="sxAr"><div class="sx-hint">Try “Jade”, “Tiger” or “Wolong”.</div></div><div class="sx-pfoot"><button class="sx-btn ghost" data-close="1">Close</button></div></div>');
   SX.am='name';const i=q('#sxQ');i.oninput=addSearch;setTimeout(()=>{try{i.focus();}catch(e){}},50);}
 function addSearch(){const i=q('#sxQ'),ar=q('#sxAr');if(!i)return;const v=i.value.trim();let L;
@@ -9968,9 +9970,11 @@ const MODES=[['council','War Council','menu/ink_card_council.webp','40%'],['clas
 const SUITS={c:'♣ Iron Standard',s:'♠ Azure Lance',d:'♦ Vermilion Standard',h:'♥ Imperial Standard'};
 const MNAME={council:'War Council',clash:'Clash of Dragons',scholars:'Scholars',redenv:'Fortune'};
 let ON=false;const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const FULL=()=>{try{return window.SXFULL?!!SXFULL():true;}catch(e){return true;}};
+let ITCH=false;   // itch Beta: everyone is a guest — Tiger Tally (Skirmish only), Plain + one scene, art title, kick
+const FULL=()=>{if(ITCH)return false;try{return window.SXFULL?!!SXFULL():true;}catch(e){return true;}};
+const ALLOWED=()=>ITCH?['plain','hermitage']:(FULL()?['plain'].concat(BGS):['plain']);
 const D=window.document,$$=id=>D.getElementById(id);
-function myBg(){if(!FULL())return'plain';let b='plain';try{b=localStorage.getItem('hm_bg')||'plain';}catch(e){}return BGS.indexOf(b)>=0?b:'plain';}
+function myBg(){let b='plain';try{b=localStorage.getItem('hm_bg')||'plain';}catch(e){}return ALLOWED().indexOf(b)>=0?b:'plain';}
 function bgUrl(k){return k&&k!=='plain'&&BGS.indexOf(k)>=0?'url(menu/pbg_'+k+'.webp)':'none';}
 function roomMode(){return window.WG_ON?(window.WG_MODE||'clash'):'council';}
 /* ---------- stats ---------- */
@@ -9985,9 +9989,11 @@ function myStats(){let P=[];try{P=pfLoad().matches||[];}catch(e){}const on=P.fil
 function fakeStats(name){const h=[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0),n=x=>Math.round(x*(0.6+(h%9)/10)),wl=(w,l)=>({w:n(w),l:n(l)});
   const md=k=>{const a=wl(20+k*3,14+k*2);return{...a,h:n(12+k),j:n(15+k),m:a.w+a.l};};
   return {sk:{...wl(118,84),k:n(5120)},rk:{...wl(41,37),k:n(1740)},def:n(97),streak:Math.max(2,n(11)),suit:Object.values(SUITS)[h%4],hero:n(63),bg:BGS[h%5],modes:{council:md(0),clash:md(1),scholars:md(2),redenv:md(3)},sample:true};}
-function meP(){let t='Peasant';try{t=ttName(ttCur());}catch(e){}return {name:HM.name,av:(window.AVS&&AVS.me)||'foot_soldier',title:t,tier:0,me:true,st:myStats()};}
+function codeOf(n){const h=[...String(n)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);return 'HM-'+h.toString(36).toUpperCase().slice(-4).padStart(4,'X');}
+function myCode(){try{return SXAPI.myCode();}catch(e){return codeOf(HM.name);}}
+function meP(){let t='Peasant';try{t=ttName(ttCur());}catch(e){}return {name:HM.name,av:(window.AVS&&AVS.me)||'foot_soldier',title:t,tier:0,me:true,code:myCode(),st:myStats()};}
 function oppP(){let t='Peasant';try{t=ttName(NET.oppTitle);}catch(e){}const nm=NET.oppName||HM.opp||'Opponent';
-  return {name:nm,av:(window.AVS&&AVS.opp)||'foot_soldier',title:t,tier:0,st:NET.oppTG||fakeStats(nm),opp:true};}
+  return {name:nm,av:(window.AVS&&AVS.opp)||'foot_soldier',title:t,tier:0,st:NET.oppTG||fakeStats(nm),code:(NET.oppTG&&NET.oppTG.code)||codeOf(nm),opp:true};}
 /* ---------- Tiger Tally ---------- */
 let OV=null,TQ='sk',CUR=null,ACT=[];
 function ov(){if(!OV){OV=D.createElement('div');OV.id='tgOv';OV.className='tg-ov';OV.hidden=true;D.body.appendChild(OV);
@@ -10005,12 +10011,12 @@ function draw(){const p=CUR,s=p.st||fakeStats(p.name),q=s[TQ]||{w:0,l:0,k:0},wr=
   const acts=ACT.map((a,i)=>'<button type="button" class="tg-btn'+(a.red?' red':'')+'" data-tga="'+i+'"'+(a.off?' disabled':'')+'>'+E(a.l)+'</button>').join('');
   const flip=OV&&OV.querySelector('.tg-tally.flip');
   ov().innerHTML='<div class="tg-tally'+(flip?' flip':'')+'"><div class="tg-in"><div class="tg-f">'+
-   '<div class="tg-h"><div class="tn">TIGER TALLY<small>虎符</small></div><div class="no">No. HM-'+(1000+h*7%9000)+'</div></div><div class="tg-seal">天命<br>之將</div>'+
+   '<div class="tg-h"><div class="tn">TIGER TALLY<small>虎符</small></div><div class="no">'+(ITCH?'itch Beta':E(p.code||(s&&s.code)||codeOf(p.name)))+'</div></div><div class="tg-seal">天命<br>之將</div>'+
    '<div class="tg-body"><div class="tg-p" style="background-image:'+bgUrl(bg)+'"><div class="tg-av" style="'+av+'"></div></div><div class="tg-id">'+
      '<div class="tg-rk'+(p.tier>0?' t'+p.tier:'')+'">'+E(p.title)+'</div><div class="tg-nm">'+E(p.name)+(p.me?' (You)':'')+'</div>'+(p.note?'<div class="tg-note">'+E(p.note)+'</div>':'')+
      '<div class="tg-lf"><div><i>Favorite Suit</i><b>'+E(s.suit)+'</b></div><div><i>Win Streak</i><b>'+s.streak+'</b></div><div><i>Players Defeated</i><b>'+s.def+'</b></div><div><i>Heroes Awakened</i><b>'+s.hero+'</b></div>'+
      '<div class="w2"><i>Enemy Units Killed</i><b>'+((s.sk.k||0)+(s.rk.k||0)).toLocaleString()+'</b></div></div></div></div>'+
-   '<div class="tg-lr"><span class="tg-sg"><button type="button" data-tq="sk"'+(TQ==='sk'?' class="on"':'')+'>Skirmish</button><button type="button" data-tq="rk"'+(TQ==='rk'?' class="on"':'')+'>Ranked</button></span>'+
+   '<div class="tg-lr"><span class="tg-sg">'+(ITCH?'<button type="button" class="on" style="cursor:default">Skirmish</button>':'<button type="button" data-tq="sk"'+(TQ==='sk'?' class="on"':'')+'>Skirmish</button><button type="button" data-tq="rk"'+(TQ==='rk'?' class="on"':'')+'>Ranked</button>')+'</span>'+
      '<span class="tg-v"><b>'+q.w+'</b> W</span><span class="tg-v"><b>'+q.l+'</b> L</span><span class="tg-v"><b>'+wr+'</b></span><span class="tg-v k"><b>'+(q.k||0).toLocaleString()+'</b> kills</span></div>'+
    '<div class="tg-foot"><button type="button" class="tg-btn ghost" data-tgflip="1">↻ '+MNAME[mode]+' stats</button><div>'+acts+'<button type="button" class="tg-btn" data-tgc="1">Close</button></div></div></div>'+
    '<div class="tg-b"><div class="tg-bh"><div class="tg-av" style="'+av+'"></div><div><div class="tg-rk'+(p.tier>0?' t'+p.tier:'')+'" style="font-size:16px">'+E(p.title)+'</div><div class="tg-nm">'+E(p.name)+(p.me?' (You)':'')+'</div><div class="md">'+MNAME[mode]+' stats</div></div></div>'+
@@ -10068,7 +10074,7 @@ function invite(n){INV[n]=1;NET.kicked=NET.kicked.filter(k=>k!==n);toast('Invite
 function kickAsk(){const n=NET.oppName||'this player';confirmPop('Kick '+n+'?','They go back to the menu and can’t rejoin this room. The seat opens for someone else.','Kick',kick);}
 function kick(){const c=NET.conn;if(!c)return;const n=NET.oppName;if(n&&NET.kicked.indexOf(n)<0)NET.kicked.push(n);NET.conn=null;NET.meReady=NET.themReady=false;NET.oppTG=null;
   try{c.send({t:'kick'});}catch(e){}setTimeout(()=>{try{c.close();}catch(e){}},200);try{hmRoomUI();hmNetStat((n||'The player')+' was removed. The room is open again.','ok');}catch(e){}toast('<b>'+E(n||'The player')+'</b> was removed from the room.');}
-function summary(){const s=myStats();return {sk:s.sk,rk:s.rk,def:s.def,streak:s.streak,suit:s.suit,hero:s.hero,bg:s.bg,modes:s.modes};}
+function summary(){const s=myStats();return {sk:s.sk,rk:s.rk,def:s.def,streak:s.streak,suit:s.suit,hero:s.hero,bg:s.bg,modes:s.modes,code:myCode()};}
 /* ---------- install ---------- */
 function install(){
   {const _w=netWire;netWire=function(c){const r=_w.apply(this,arguments);NET.oppTG=null;
@@ -10115,15 +10121,207 @@ function menuInit(R){const st=D.createElement('style');st.textContent=SRCSS;R.ap
       const btns=[...sub.querySelectorAll('.arm-st')],avB=btns.find(x=>/Avatars/.test(x.textContent));
       if(!sub.querySelector('[data-tgbg]')){const nb=D.createElement('button');nb.type='button';nb.className='arm-st';nb.dataset.tgbg='1';nb.textContent='Backgrounds';nb.onclick=()=>hmArmTab('backgrounds');if(avB)avB.after(nb);else sub.appendChild(nb);}
       if(want){sub.querySelectorAll('.arm-st').forEach(x=>x.classList.toggle('on',!!x.dataset.tgbg));let n=sub.nextSibling;while(n){const k=n.nextSibling;n.remove();n=k;}
-        const full=FULL(),cur=myBg(),list=full?['plain'].concat(BGS):['plain'],av=(window.AVS&&AVS.me)||'foot_soldier',w=D.createElement('div');
+        const full=FULL(),cur=myBg(),list=ALLOWED(),av=(window.AVS&&AVS.me)||'foot_soldier',w=D.createElement('div');
         w.innerHTML='<div class="arm-h tg-bgh">Your Backgrounds<i>Shown behind your avatar on your Tiger Tally and in the War Council room</i></div><div class="tg-bgg">'+
           list.map(k=>'<button type="button" class="tg-bgt'+(k===cur?' on':'')+'" data-tgb="'+k+'" style="background-image:'+bgUrl(k)+'"><img src="av/'+E(av)+'.webp" alt=""></button>').join('')+
-          (full?'':'<div class="tg-bgf">Unlock the full game to choose a background.</div>')+'</div>';
-        w.addEventListener('click',e=>{const x=e.target.closest('[data-tgb]');if(x)bgView(x.dataset.tgb);});box.appendChild(w);}}catch(e){}return r;};}
+          (full||ITCH?'':'<div class="tg-bgf">Unlock the full game to choose a background.</div>')+'</div>';
+        w.addEventListener('click',e=>{const x=e.target.closest('[data-tgb]');if(!x)return;if(x.dataset.tgb==='plain'){if(myBg()!=='plain'){try{localStorage.setItem('hm_bg','plain');}catch(e){}tgRefresh();toast('Background changed.');}return;}bgView(x.dataset.tgb);});box.appendChild(w);}}catch(e){}return r;};}
 }
 let tries=0;const iv=setInterval(()=>{tries++;try{const R=hmSR();if(!R){if(tries>100)clearInterval(iv);return;}
-  const lb=R.querySelector('.nav-tab[data-screen="leaderboard"]');clearInterval(iv);if(!lb||lb.hidden)return;   // itch: off
+  const lb=R.querySelector('.nav-tab[data-screen="leaderboard"]');clearInterval(iv);if(!lb||lb.hidden)ITCH=true;   // itch: reduced set (see ITCH)
   ON=true;install();menuInit(R);}catch(e){clearInterval(iv);}},150);
+})();
+</script>
+
+<script>
+/* 13.29: names for Skirmish fill-in players — everyday usernames, so the lobby doesn't look like it's all guests.
+   Where the Leaderboard tab is hidden (itch: everyone is a guest) they keep Guest####. */
+(function(){
+const F=['kevin','jess','sarah','danny','mike','alex','emily','chris','nate','lily','jason','tina','ryan','mae','sam','josh','amy','eric','kim','tony','jen','matt','vicky','leo','nina','ben','grace','andy','olivia','marcus','jade','derek','hannah','owen','priya','luis','mia','jack','sofia','tyler','zoe','ken','irene','omar','claire','vince','dana','eddie'];
+const W=['tofu','noodle','ramen','mochi','boba','dumpling','pickle','waffle','taco','sushi','biscuit','pancake','cookie','pepper','mango','peach','maple','cocoa','toast','bagel'];
+const A=['midnight','sleepy','lucky','quiet','cool','big','lil','sneaky','happy','salty','spicy','lazy','crispy','cozy','grumpy','chill','silent','fuzzy','rusty','sunny'];
+const N=['owl','fox','storm','beans','panda','tiger','moth','wolf','otter','koala','duck','bear','cat','frog','crow','bunny','goose','badger','llama','squid'];
+const SUF=['king','queen','master','4life','lover','fan','gamer','plays','time','boss'];
+const r=a=>a[0|Math.random()*a.length],d=(lo,hi)=>lo+(0|Math.random()*(hi-lo+1)),cap=w=>w[0].toUpperCase()+w.slice(1);
+const pats=[
+ ()=>r(F)+(Math.random()<.5?r(['liu','tran','mtz','park','kim','lee','ng','w','t','g','b','s']):'')+d(7,99),
+ ()=>r(W)+'_'+r(SUF),()=>cap(r(W))+cap(r(SUF)),()=>r(F)+'.plays',()=>cap(r(A))+cap(r(N))+(Math.random()<.5?d(1,99):''),
+ ()=>r(A)+r(N),()=>r(F)+'_'+r(['t','b','m','x','z','k']),()=>'TheReal'+cap(r(F)),()=>r(W)+r(N)+d(1,30),()=>r(F)+r(F).slice(0,3)+d(80,99),
+ ()=>cap(r(F))+cap(r(W)),()=>r(A)+'_'+r(W),()=>'big'+r(F)+'_',()=>cap(r(F)).slice(0,1)+cap(r(['rod','dawg','money','tron','zilla']))+d(1,99)];
+window.hmBotName=function(){let itch=false;try{const R=hmSR(),t=R&&R.querySelector('.nav-tab[data-screen="leaderboard"]');itch=!t||t.hidden;}catch(e){}
+  if(itch)return 'Guest'+(1000+(0|Math.random()*9000));
+  let n='';for(let i=0;i<5&&(!n||n.length>16||n.length<4);i++)n=r(pats)();return n.slice(0,16);};
+})();
+</script>
+
+<style>
+/* ═══ 13.30 UI clean-up ═══ */
+/* pop-ups: fewer subtitles */
+#hmBattle .hm-sub,#hmBattle .hm-chsub,#hmCustom .hm-sub,#hmCustom .hm-chsub{display:none!important}
+#hmWarMode .wgp-desc{font:italic 17px 'Crimson Pro',Georgia,serif;color:#5a4834;text-align:center;margin:-4px 0 10px}
+/* battle screen fills tall screens (S4 layout); E = extra height, set by hmStageH() */
+#stage{--eh:0px;--eo:0px;--ef:0px;--ek:0px}
+html.hm-tall #stage{border-radius:0!important;box-shadow:none!important;background-size:cover!important;background-position:center top!important}
+#stage>#phaseBar,#stage>#topRight,#stage>#baseP,#stage>#baseE,#stage>#oppForm,#stage>#zgCounsel,#stage>#toast,#stage>#aiMode,#stage>#sndBox{translate:0 var(--eh)}
+#stage>#oppRow{translate:0 var(--eo)}
+#stage>#towerE,#stage>#towerP,#stage>#bridge,#stage>.bridge-art,#stage>#playerForm,#stage>#startGame,#stage>#preMatch,#stage>.siegeban{translate:0 var(--ef)}
+#stage>.slot,#stage>.badge,#stage>#shoe,#stage>#drawLabel,#stage>#toolScroll,#stage>#fillAll,#stage>#newHand,#stage>#gold,#stage>#shoeStat,#stage>#send,#stage>#sendCol,#stage>#costBox,#stage>#suitTrack,#stage>.fly,#stage>#reBar,#stage>#reRow,#stage>#reTip{translate:0 var(--ek)}
+#stage{z-index:1}
+html.hm-tall body::before{content:"";position:fixed;inset:-40px;z-index:0;pointer-events:none;background:#1d1a16 url(menu/game_bg.webp) center/cover no-repeat;filter:blur(18px) brightness(.55)}
+</style>
+<script>
+/* ═══ 13.30 UI clean-up: Play page, War Games, battle screen, Match History, Tactics books ═══ */
+/* ── battle screen: on screens taller than a sideways phone the stage grows taller (max 1000×625) ── */
+function hmStageH(w,h){let H=460;if(w/h<1000/460)H=Math.min(625,Math.round(1000*h/w));const E=H-460,st=document.getElementById('stage');
+  if(st){st.style.height=H+'px';const ek=Math.round(E*.78),eh=Math.round(E*.10),ef=Math.max(0,ek-8),eo=Math.round(eh+(ef-eh)*.3);
+    st.style.setProperty('--eh',eh+'px');st.style.setProperty('--ek',ek+'px');st.style.setProperty('--ef',ef+'px');st.style.setProperty('--eo',eo+'px');}
+  document.documentElement.classList.toggle('hm-tall',E>4);return H;}
+try{fit();}catch(e){}
+
+(function(){
+const ITCH=()=>{try{const t=hmSR().querySelector('.nav-tab[data-screen="leaderboard"]');return !t||t.hidden;}catch(e){return false;}};
+const FULL=()=>{try{return !window.SXFULL||SXFULL();}catch(e){return true;}};
+const CSS=`
+/* Play page */
+#screen-menu .menu-hero .syn-sub,#screen-menu .battle-card .bc-desc{display:none!important}
+#screen-menu .battle-card .bc-kind{font-size:.64rem!important;letter-spacing:.06em!important}
+#screen-menu .battle-card{padding:0 18px 16px!important;min-height:230px;justify-content:flex-end}
+#screen-menu .battle-card::before{inset:0!important;height:100%!important;width:100%!important;aspect-ratio:auto!important;-webkit-mask-image:none!important;mask-image:none!important;background-size:cover!important;background-position:center 30%!important}
+#screen-menu .battle-card::after{content:"";position:absolute;inset:auto 0 0 0;height:58%;z-index:-1;background:linear-gradient(180deg,rgba(243,233,213,0),rgba(243,233,213,.92) 45%,#f3e9d5)}
+#screen-menu .battle-card.bc-council:not(.bc-help){min-height:170px;justify-content:center}
+#screen-menu .battle-card.bc-council:not(.bc-help)::before{background-position:center 40%!important}
+#screen-menu .battle-card.bc-council:not(.bc-help)::after{inset:0 auto 0 0;width:60%;height:auto;background:linear-gradient(90deg,#f3e9d5 35%,rgba(243,233,213,0))}
+/* War Games page */
+#screen-wargames .syn-sub,#screen-wargames .battle-card .bc-desc,#screen-wargames .wgc-foot{display:none!important}
+#screen-wargames .battle-card{padding-bottom:14px!important;min-height:0!important;gap:0!important}
+#screen-wargames .battle-card .bc-name{margin-bottom:0!important}
+.wgx{display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.wgx button{all:unset;cursor:pointer;min-width:200px;text-align:center;padding:12px 18px;border-radius:10px;background:#7a4a38;color:#f6ead2;font:700 16px Cinzel,Georgia,serif;letter-spacing:.06em;box-shadow:0 3px 8px rgba(60,30,20,.25)}
+.wgx button.alt{background:#9b3324}.wgx button[disabled]{opacity:.6;cursor:default}
+#screen-wargames.wgfree .battle-card{filter:grayscale(.85) brightness(.92);cursor:default}
+#screen-wargames.wgfree .battle-card .bc-name:after{content:" \\1F512";font-size:.8em;white-space:nowrap}
+#screen-wargames.wgfree .battle-card .bc-name{white-space:nowrap}
+.wgtoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:50;background:#3a2a1a;color:#f4e8d2;padding:10px 18px;border-radius:10px;font:16px 'Crimson Pro',Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none}
+/* Match History */
+.pfx{display:flex;flex-direction:column;align-items:center;margin:14px 0 6px}
+.pfx button{all:unset;cursor:pointer;padding:10px 26px;border-radius:10px;background:#7a4a38;color:#f6ead2;font:700 15px Cinzel,Georgia,serif;letter-spacing:.08em;box-shadow:0 3px 8px rgba(60,30,20,.25)}
+.pfx .cap{font:italic 14px 'Crimson Pro',Georgia,serif;color:#7a6650;text-align:center;margin-top:6px}
+/* Tactics: banner picture only, books, Sun Tzu */
+#screen-howto .syn-header .inner{visibility:hidden}
+#screen-howto .htp-lede,#screen-howto .htp-tut,#screen-howto .tac-btn .tac-txt{display:none!important}
+#screen-howto .tac-grid{display:grid!important;grid-template-columns:repeat(3,auto)!important;justify-content:center;align-items:end;gap:26px 46px!important;max-width:820px;margin:22px auto 30px!important;padding:0!important}
+#screen-howto .tac-grid[hidden],.stq[hidden]{display:none!important}
+#screen-howto .tac-btn::before,#screen-howto .tac-btn::after,#screen-howto .tac-art::before,#screen-howto .tac-art::after{display:none!important}
+#screen-howto .tac-btn{all:unset;position:relative!important;cursor:pointer;width:150px;aspect-ratio:600/800;transition:transform .2s;filter:drop-shadow(4px 8px 8px rgba(40,20,10,.35));justify-self:center;-webkit-tap-highlight-color:transparent}
+#screen-howto .tac-btn:focus-visible{outline:2px solid #9b3324;outline-offset:4px}
+@media (hover:hover){#screen-howto .tac-btn:hover{transform:translateY(-6px)}}
+#screen-howto .tac-btn .tac-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#screen-howto .tac-btn[data-k=tut]{width:172px}
+.tipx{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;background:#2a2017;color:#f3e9d5;font:600 15px Georgia,serif;letter-spacing:.04em;padding:7px 12px;border-radius:7px;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:5;pointer-events:none;opacity:0;transition:opacity .15s}
+.tipx:after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#2a2017}
+.tipx small{display:none;font:italic 13px Georgia,serif;color:#cdb894;letter-spacing:0;margin-top:2px}
+@media (hover:hover){#screen-howto .tac-btn:hover .tipx{opacity:1}}
+#screen-howto .tac-btn.tap .tipx{opacity:1}
+#screen-howto .tac-btn.tap .tipx small{display:block}
+.stq{max-width:680px;margin:6px auto 4px;padding:0 8px;text-align:center}
+.stq p{margin:0;font:italic 19px/1.45 'Crimson Pro',Georgia,serif;color:#3a2a1a}
+.stq b{display:block;font:600 12px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#9b3324;margin-top:4px}
+.tac-dsc{font:italic 18px 'Crimson Pro',Georgia,serif;color:#5a4834;margin:6px 2px 10px;max-width:640px}
+@media (max-width:900px){#screen-howto .tac-grid{grid-template-columns:repeat(6,auto)!important;gap:14px!important;max-width:none;margin-top:16px!important}
+  #screen-howto .tac-btn{width:104px}#screen-howto .tac-btn[data-k=tut]{width:118px}.stq p{font-size:16px}}
+/* Synergies examples: 5 slots in one row (they had picked up the leaderboard row style) */
+.syn-card .sx-row{display:flex!important;grid-template-columns:none!important;padding:0!important;border-top:0!important;cursor:default!important;background:none!important;align-items:flex-start!important}
+`;
+const BOOK={tut:'Tutorial',match:'How to Play',units:'Units & Heroes',cards:'Cards',syn:'Synergies',tips:"Tactician’s Tips"};
+let done=false;
+function setup(){if(done)return true;let R;try{R=hmSR();}catch(e){return false;}if(!R||!R.getElementById('screen-menu')||!R.querySelector('#screen-howto .tac-grid'))return false;done=true;
+  const st=document.createElement('style');st.id='ui1330';st.textContent=CSS;R.appendChild(st);
+  /* Play page kind lines */
+  const K={'bc-skirmish':'Online PvP','bc-wargames':'Special Rules','bc-training':'Train vs CPU','bc-council':'Custom Game · Join With Code'};
+  for(const k in K){const e=R.querySelector('#screen-menu .battle-card.'+k+':not(.bc-help) .bc-kind');if(e)e.textContent=K[k];}
+  /* Tactics hub */
+  const how=R.getElementById('screen-howto'),grid=how.querySelector('.tac-grid'),top=how.querySelector('.tac-top'),hdr=how.querySelector('.syn-header');
+  const q=document.createElement('div');q.className='stq';
+  q.innerHTML='<p>“Now the general who wins a battle makes many calculations in his temple ere the battle is fought. The general who loses a battle makes but few calculations beforehand.”<b>— Sun Tzu, The Art of War</b></p>';
+  grid.parentNode.insertBefore(q,grid);
+  const ART={},DSC={};
+  grid.querySelectorAll('.tac-btn').forEach(b=>{const k=b.dataset.k,a=b.querySelector('.tac-art');ART[k]=a.style.backgroundImage;DSC[k]=(b.querySelector('.tac-d')||{}).textContent||'';
+    if(BOOK[k]){a.style.backgroundImage='url(menu/book_'+k+'.webp)';a.classList.remove('av');b.setAttribute('aria-label',BOOK[k]);b.setAttribute('title','');
+      const t=document.createElement('span');t.className='tipx';t.innerHTML=BOOK[k]+'<small>Tap again to open</small>';b.appendChild(t);}});
+  /* phone: 1st tap shows the name, 2nd tap opens (mouse clicks open straight away) */
+  let armed=null,armT=0,lastPT='mouse';
+  how.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse';},true);
+  how.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tac-btn');const t=lastPT==='touch';lastPT='mouse';if(!b||!t)return;
+    if(armed!==b){e.stopPropagation();e.preventDefault();grid.querySelectorAll('.tac-btn.tap').forEach(x=>x.classList.remove('tap'));armed=b;b.classList.add('tap');
+      clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('tap');if(armed===b)armed=null;},2000);return;}
+    armed=null;b.classList.remove('tap');},true);
+  /* a book page: its own picture as the banner, description under the title, land at the top */
+  const dsc=document.createElement('p');dsc.className='tac-dsc';dsc.hidden=true;top.after(dsc);
+  const sync=()=>{q.hidden=grid.hidden;
+    if(grid.hidden){const n=top.querySelector('.tac-h').textContent;const k=Object.keys(SECNAME).find(x=>SECNAME[x]===n);
+      if(k&&ART[k]){hdr.style.setProperty('background-image',ART[k],'important');hdr.style.setProperty('background-position','center 40%','important');hdr.style.setProperty('background-size','cover','important');}
+      dsc.textContent=k?DSC[k]:'';dsc.hidden=!dsc.textContent;
+      setTimeout(()=>{try{how.scrollTop=0;}catch(e){}},0);setTimeout(()=>{try{how.scrollTop=0;}catch(e){}},60);}
+    else{hdr.style.removeProperty('background-image');hdr.style.removeProperty('background-position');hdr.style.removeProperty('background-size');dsc.hidden=true;}};
+  const SECNAME={};grid.querySelectorAll('.tac-btn').forEach(b=>{SECNAME[b.dataset.k]=(b.querySelector('.tac-n')||{}).textContent||'';});
+  new MutationObserver(sync).observe(grid,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(sync).observe(top.querySelector('.tac-h'),{childList:true,characterData:true,subtree:true});
+  return true;}
+(function go(n){if(!setup()&&n<200)setTimeout(()=>go(n+1),100);})(0);
+
+/* ── War Games page: Host A Room / Join With Code (paid), Play Random / Join With Code (free) ── */
+function wgBar(){let R;try{R=hmSR();}catch(e){return;}const sec=R&&R.getElementById('screen-wargames');if(!sec)return;
+  const inner=sec.querySelector('.menu-body .inner');if(!inner)return;let x=sec.querySelector('.wgx');
+  if(ITCH()){if(x)x.remove();sec.classList.remove('wgfree');return;}
+  const full=FULL();sec.classList.toggle('wgfree',!full);
+  if(!x){x=document.createElement('div');x.className='wgx';inner.appendChild(x);}
+  const want=full?'paid':'free';if(x.dataset.v===want)return;x.dataset.v=want;
+  x.innerHTML=full?'<button type="button" data-a="host">Host A Room</button><button type="button" data-a="join">Join With Code</button>'
+    :'<button type="button" class="alt" data-a="rnd">Play Random</button><button type="button" data-a="join">Join With Code</button>';
+  x.querySelectorAll('button').forEach(b=>b.onclick=()=>{try{snd('card_land');}catch(e){}const a=b.dataset.a;
+    if(a==='host'){if(!WG_ART[WG_MODE])WG_MODE='clash';hmWarHost();}else if(a==='join')hmWarJoin();else wgRandom(b);});}
+{const _s=wgSetup;wgSetup=function(){const r=_s.apply(this,arguments);try{wgBar();}catch(e){}return r;};}
+{const _o=hmOpenWar;hmOpenWar=function(){const r=_o.apply(this,arguments);try{wgBar();}catch(e){}return r;};}
+function wgToast(msg){let R;try{R=hmSR();}catch(e){return;}const t=document.createElement('div');t.className='wgtoast';t.textContent=msg;R.appendChild(t);setTimeout(()=>t.remove(),2600);}
+/* free players: drop into any open public War Games room, any mode */
+async function wgRandom(btn){if(wgRandom.busy)return;wgRandom.busy=true;const lbl=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Looking…';}
+  let ok=false;
+  try{WG_ON=true;netDrop();const p=await netGuestPeer();let won=false;
+    await Promise.all(Object.keys(WG_POOL).map(async m=>{const pre=WG_POOL[m];
+      const r=await netKnockAll(p,[...Array(NET_PUB_SLOTS).keys()].map(n=>pre+'pub-'+n),()=>!won);
+      if(r&&r.c&&!won){won=true;ok=true;WG_MODE=m;NET_PREFIX=pre;NET.oppName=r.n||'Host';AVS.opp=avOk(r.a);NET.oppTitle=ttOk(r.tl);NET.pub=true;netWire(r.c);hmEnterAsGuest();}}));}
+  catch(e){}
+  wgRandom.busy=false;if(btn){btn.disabled=false;btn.textContent=lbl;}
+  if(!ok){WG_ON=false;wgToast('No open rooms right now');}}
+window.wgRandom=wgRandom;
+/* the mode scroll: description under the name, then PLAY + Cancel only; free players can't open it */
+{const _p=hmWarPlay;hmWarPlay=function(id){if(!ITCH()&&!FULL())return;const r=_p.apply(this,arguments);
+  try{const card=document.querySelector('#hmWarMode .hm-card');card.querySelectorAll('.wgp-row,.wgp-note').forEach(e=>e.remove());
+    const m=WG_CARDS.find(x=>x.id===WG_MODE);const h=card.querySelector('#hmWarModeH');
+    if(m&&h&&!card.querySelector('.wgp-desc')){const d=document.createElement('div');d.className='wgp-desc';d.textContent=m.desc;h.after(d);}}catch(e){}return r;};}
+/* Join With Code from the War Games page: Cancel goes back to the page */
+{const _cj=hmCancelJoin;hmCancelJoin=function(){if(WG_ON){hmShow('hmJoin',false);WG_ON=false;return;}return _cj.apply(this,arguments);};}
+
+/* ── War Council pop-up button names ── */
+try{document.querySelectorAll('#hmCustom .hm-diff').forEach(b=>{const o=b.getAttribute('onclick')||'',d=b.querySelector('.dn');if(!d)return;
+  if(/hmHostRoom/.test(o))d.textContent='Host A Room';else if(/hmOpenJoinCode/.test(o))d.textContent='Join With Code';});}catch(e){}
+
+/* ── Match History: newest 10, View All shows up to the last 30 (older ones stay saved, just hidden) ── */
+let pfAll=false;
+function pfTrim(){let R;try{R=hmSR();}catch(e){return;}const H=R&&R.getElementById('pfHist');if(!H)return;const rows=[...H.querySelectorAll('.pf-match')];
+  let x=R.getElementById('pfx');const n=rows.length;
+  if(n<=10){if(x)x.remove();return;}
+  const show=pfAll?30:10;rows.forEach((r,i)=>{r.style.display=i>=show?'none':'';if(i>=30)r.remove();});
+  if(!x){x=document.createElement('div');x.id='pfx';x.className='pfx';}H.after(x);
+  const lim=Math.min(n,30);
+  x.innerHTML=pfAll?'<button type="button">Show Less</button><div class="cap">Showing your last '+lim+' matches</div>':'<button type="button">View All</button>';
+  x.querySelector('button').onclick=()=>{pfAll=!pfAll;pfTrim();if(!pfAll){try{R.querySelector('#pfHistSub').scrollIntoView({block:'start'});}catch(e){}}};
+  const sub=R.getElementById('pfHistSub');if(sub)sub.textContent=(pfAll?'Last '+lim:'Last 10')+' · newest first';}
+{const _r=hmRenderProfile;hmRenderProfile=function(){const r=_r.apply(this,arguments);try{pfTrim();}catch(e){}return r;};}
+setTimeout(()=>{try{pfTrim();}catch(e){}},500);
+/* the profile's Match History tabs re-render the list without hmRenderProfile in some paths: watch the list */
+(function w(n){let R;try{R=hmSR();}catch(e){}const H=R&&R.getElementById('pfHist');if(!H){if(n<200)setTimeout(()=>w(n+1),100);return;}
+  let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;try{pfTrim();}catch(e){}busy=false;}).observe(H,{childList:true});})(0);
 })();
 </script>
 
